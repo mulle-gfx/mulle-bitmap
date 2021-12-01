@@ -45,22 +45,22 @@ static void   bmp_init_infoheader( bmp_infoheader_t infoheader,
    infoheader[5]  = (unsigned char) (width >> 8);
    infoheader[6]  = (unsigned char) (width >> 16);
    infoheader[7]  = (unsigned char) (width >> 24);
-   infoheader[8]  = (unsigned char) (height);
-   infoheader[9]  = (unsigned char) (height >> 8);
-   infoheader[10] = (unsigned char) (height >> 16);
-   infoheader[11] = (unsigned char) (height >> 24);
+   // negative height means top to bottom as should be the law
+   infoheader[8]  = (unsigned char) (-height);
+   infoheader[9]  = (unsigned char) (-height >> 8);
+   infoheader[10] = (unsigned char) (-height >> 16);
+   infoheader[11] = (unsigned char) (-height >> 24);
    infoheader[12] = (unsigned char) (1);
    infoheader[14] = (unsigned char) (BMP_BYTESPERPIXEL * 8);
 }
 
 
-static FILE  *bmpfile_create( char *filename,
-                              unsigned int width,
-                              unsigned int height)
+int   bmpfile_write_rgba32_header( FILE *fp,
+                                   unsigned int width,
+                                   unsigned int height)
 {
    bmp_fileheader_t   fileheader;
    bmp_infoheader_t   infoheader;
-   FILE               *fp;
    int                rval;
    unsigned char      *image;
    unsigned int       i;
@@ -70,44 +70,46 @@ static FILE  *bmpfile_create( char *filename,
    bmp_init_fileheader( fileheader, width, height);
    bmp_init_infoheader( infoheader, width, height);
 
-   fp = fopen( filename, "wb");
-   if( ! fp)
-      return( NULL);
-
    written  = fwrite( fileheader, 1, sizeof( bmp_fileheader_t), fp);
    written += fwrite( infoheader, 1, sizeof( bmp_infoheader_t), fp);
    if( written != sizeof( bmp_fileheader_t) + sizeof( bmp_infoheader_t))
    {
       fclose( fp);
-      return( NULL);
+      return( -1);
    }
-   return( fp);
+   return( 0);
 }
 
 
-static inline int   bmpfile_close( FILE *fp)
-{
-   return( fclose( fp));
-}
-
-
-static int   bmpfile_write_rgb32( FILE *fp,
-                                  void *bitmap,
-                                  unsigned int width,
-                                  unsigned int height,
-                                  int stridebytes)
+int   bmpfile_write_rgba32_bitmap( FILE *fp,
+                                   void *bitmap,
+                                   unsigned int width,
+                                   unsigned int height,
+                                   int stridebytes)
 {
    size_t          written;
    size_t          expected;
    unsigned char   *image;
    unsigned int    i;
+   unsigned int    j;
+   unsigned char   pixel[ 4];
+   unsigned char   *p;
 
    image     = bitmap;
    written   = 0;
    for( i = 0; i < height; i++)
    {
-      written += fwrite( image, BMP_BYTESPERPIXEL, width, fp) * BMP_BYTESPERPIXEL;
-      image   += stridebytes;
+      p = image;
+      for( j = 0; j < width; j++)
+      {
+         written += putc_unlocked( p[ 2], fp) != EOF;  // blue
+         written += putc_unlocked( p[ 1], fp) != EOF;  // green
+         written += putc_unlocked( p[ 0], fp) != EOF;  // red
+         written += putc_unlocked( p[ 3], fp) != EOF;  // alpha
+         p += 4;
+      }
+
+      image += stridebytes;
    }
 
    expected = (BMP_BYTESPERPIXEL * width) * height;
@@ -115,11 +117,11 @@ static int   bmpfile_write_rgb32( FILE *fp,
 }
 
 
-int   bmp_rgb32_write_file( char *filename,
-                            void *image,
-                            unsigned int width,
-                            unsigned int height,
-                            int stridebytes)
+int   bmp_rgba32_write_file( char *filename,
+                             void *image,
+                             unsigned int width,
+                             unsigned int height,
+                             int stridebytes)
 {
    FILE   *fp;
    int    rval;
@@ -127,18 +129,19 @@ int   bmp_rgb32_write_file( char *filename,
    if( ! stridebytes)
       stridebytes = width * 4;
 
-   fp = bmpfile_create( filename, width, height);
+   fp = fopen( filename, "wb");
    if( ! fp)
       return( -1);
 
-   rval = bmpfile_write_rgb32( fp, image, width, height, stridebytes);
-   bmpfile_close( fp);
+   rval  = bmpfile_write_rgba32_header( fp, width, height);
+   rval |= bmpfile_write_rgba32_bitmap( fp, image, width, height, stridebytes);
+   fclose( fp);
 
    return( rval);
 }
 
 
-static int   bmpfile_write_grayscale( FILE *fp,
+int   bmpfile_write_grayscale_bitmap( FILE *fp,
                                       void *bitmap,
                                       unsigned int width,
                                       unsigned int height,
@@ -151,6 +154,7 @@ static int   bmpfile_write_grayscale( FILE *fp,
    unsigned int    j;
    unsigned int    n_padding;
    char            *convert;
+   float           mono;
 
    convert = malloc( width * BMP_BYTESPERPIXEL);
    if( ! convert)
@@ -161,14 +165,16 @@ static int   bmpfile_write_grayscale( FILE *fp,
    for( i = 0; i < height; i++)
    {
       for( j = 0; j < width; j++)
-         memset( &convert[ j * BMP_BYTESPERPIXEL], image[ j], BMP_BYTESPERPIXEL);
-      image   += stridebytes;
-      written += fwrite( convert, BMP_BYTESPERPIXEL, width, fp) * BMP_BYTESPERPIXEL;
+      {
+         mono = *image++ / 255.0f;
+         written += putc_unlocked( (unsigned char) (0.0721f * mono * 0xFF), fp) != EOF;  // blue
+         written += putc_unlocked( (unsigned char) (0.7154f * mono * 0xFF), fp) != EOF;  // green
+         written += putc_unlocked( (unsigned char) (0.2125f * mono * 0xFF), fp) != EOF;  // red
+         written += putc_unlocked( 0xFF, fp) != EOF;    				 // alpha
+      }
+
+      image += stridebytes - width;
    }
-
-   expected = (BMP_BYTESPERPIXEL * width) * height;
-   free( convert);
-
    return( written == expected ? 0 : -1);
 }
 
@@ -185,12 +191,13 @@ int   bmp_grayscale_write_file( char *filename,
    if( ! stridebytes)
       stridebytes = width;
 
-   fp = bmpfile_create( filename, width, height);
+   fp = fopen( filename, "wb");
    if( ! fp)
       return( -1);
 
-   rval = bmpfile_write_grayscale( fp, image, width, height, stridebytes);
-   bmpfile_close( fp);
+   rval  = bmpfile_write_rgba32_header( fp, width, height);
+   rval |= bmpfile_write_grayscale_bitmap( fp, image, width, height, stridebytes);
+   fclose( fp);
 
    return( rval);
 }
@@ -205,5 +212,5 @@ int    mulle_rgba_dump( void *image,
    char         buf[ 32];
 
    sprintf( buf, "dump-%04x.bmp", nr++ % 10000);
-   return( bmp_rgb32_write_file( buf, image, width, height, 4 * width));
+   return( bmp_rgba32_write_file( buf, image, width, height, 4 * width));
 }                       

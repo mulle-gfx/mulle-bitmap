@@ -49,7 +49,7 @@ src/include.h
 #
 set( PUBLIC_HEADERS
 src/CGBitmap.h
-src/CGFrame.h
+src/CGFramebuffer.h
 src/bmp-writer.h
 src/mulle-bitmap.h
 )
