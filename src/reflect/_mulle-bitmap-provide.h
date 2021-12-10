@@ -10,5 +10,4 @@
  *      mulle-sde environment set MULLE_MATCH_TO_C_RUN DISABLE
  */
 #include "CGBitmap.h"
-#include "CGFramebuffer.h"
 #include "bmp-writer.h"

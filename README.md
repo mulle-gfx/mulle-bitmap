@@ -1,8 +1,8 @@
 # mulle-bitmap
 
-#### 👾 mulle-bitmap handle bitmaps
+#### 👾 mulle-bitmap describes and handles... bitmaps
 
-Bitmaps uses integer coordinates instead of floats like mulle-geometry. The
+Bitmaps use integer coordinates instead of floats like mulle-geometry. The
 datatypes are fairly similiar though. The library can do a limited amount of
 bitmap format conversions. It also contains a small BMP file format
 writer.
@@ -19,8 +19,8 @@ recursive package management with cross-platform builds via **cmake**:
 Action  | Command                               | Description
 --------|---------------------------------------|---------------
 Build   | `mulle-sde craft [--release|--debug]` | Builds into local `kitchen` folder
-Add     | `mulle-sde dependency add --c --github <|GITHUB_USER|> mulle-bitmap` | Add mulle-bitmap to another mulle-sde project as a dependency
-Install | `mulle-sde install --prefix /usr/local https://github.com/<|GITHUB_USER|>/mulle-bitmap.git` | Like `make install`
+Add     | `mulle-sde dependency add --c --github MulleUI mulle-bitmap` | Add mulle-bitmap to another mulle-sde project as a dependency
+Install | `mulle-sde install --prefix /usr/local https://github.com/MulleUI/mulle-bitmap.git` | Like `make install`
 
 
 ### Manual Installation
