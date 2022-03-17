@@ -7,8 +7,14 @@ datatypes are fairly similiar though. The library can do a limited amount of
 bitmap format conversions. It also contains a small BMP file format
 writer.
 
-This library is conceptually a part of MulleUI CoreGraphics, therefore
-function and datatypes have **CG** prefixes.
+The `struct CGBitmap` can be used to maintain an uncompressed bitmap. It
+references the bitmap data and contains the information about the bitmap
+organization: width, height, pixel encoding and stride.
+
+
+### You are here
+
+![Overview](overview.dot.svg)
 
 
 ## mulle-sde

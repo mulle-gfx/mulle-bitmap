@@ -299,4 +299,49 @@ void   *CGBitmapConvertBytesToEncoding( void *srcBytes,
                                         enum CGBitmapEncoding dstEncoding,
                                         struct mulle_allocator *allocator);
 
+
+
+struct CGBitmap
+{
+   void                     *bytes;
+   struct mulle_allocator   *allocator;
+   struct CGBitmapInfo      info;
+};
+
+
+static inline void   CGBitmapInit( struct CGBitmap *p,
+                                   void *bytes,
+                                   struct CGBitmapInfo info,
+                                   struct mulle_allocator *allocator)
+{
+   if( ! p)
+      return;
+
+   p->bytes     = bytes;
+   p->info      = info;
+   p->allocator = allocator; // if NULL no free
+}
+
+
+static inline void   CGBitmapDone( struct CGBitmap *p)
+{
+   if( p && p->allocator)
+      mulle_allocator_free( p->allocator, p->bytes);
+}
+
+
+static inline int   _CGBitmapHasRGBABytesEncoding( struct CGBitmap *p)
+{
+   return( p->info.encoding == CGBitmapEncodingRGBABytes
+           || p->info.encoding == CGBitmapEncodingFlipYRGBABytes);
+}
+
+
+static inline int   _CGBitmapHasGrayscaleByteEncoding( struct CGBitmap *p)
+{
+   return( p->info.encoding == CGBitmapEncodingMonochromeBytes
+          || p->info.encoding == CGBitmapEncodingFlipYMonochromeBytes);
+}
+
+
 #endif
