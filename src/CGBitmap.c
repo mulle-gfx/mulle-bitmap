@@ -196,10 +196,10 @@ static inline void
 // Only works if src and dst are of same size
 //
 static inline void
-      CGBitmapLineIteratorIOCopyLineIterator( struct CGBitmapLineIterator *dst,
-                                              IO_function_t dstIO,
-                                              struct CGBitmapLineIterator *src,
-                                              IO_function_t srcIO)
+   CGBitmapLineIteratorIOCopyLineIterator( struct CGBitmapLineIterator *dst,
+                                           IO_function_t dstIO,
+                                           struct CGBitmapLineIterator *src,
+                                           IO_function_t srcIO)
 {
    float      rgba[ 4];
    uint8_t   *dstSentinel;

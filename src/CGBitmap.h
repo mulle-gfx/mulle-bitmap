@@ -160,6 +160,13 @@ static inline size_t  CGBitmapEncodingGetSizeOfComponent( enum CGBitmapEncoding 
    }
 }
 
+
+static inline int   CGBitmapEncodingHasAlpha( enum CGBitmapEncoding e)
+{
+   // seems true for now
+   return( CGBitmapEncodingGetNumberOfColorComponents( e) == 4);
+}
+
 // for now, as we don't have float and other representations
 static inline size_t  CGBitmapEncodingGetPixelSize( enum CGBitmapEncoding e)
 {
@@ -188,6 +195,44 @@ static inline int  CGBitmapEncodingGetColorSpace( enum CGBitmapEncoding e)
 {
    return( e >> 8);
 }
+
+
+
+static inline int   CGBitmapEncodingIsRGBABytes( enum CGBitmapEncoding e)
+{
+   return( e == CGBitmapEncodingRGBABytes || e == CGBitmapEncodingFlipYRGBABytes);
+}
+
+
+static inline int   CGBitmapEncodingIsRGBAFloats( enum CGBitmapEncoding e)
+{
+   return( e == CGBitmapEncodingRGBAFloats || e == CGBitmapEncodingFlipYRGBAFloats);
+}
+
+
+static inline int   CGBitmapEncodingIsRGBA( enum CGBitmapEncoding e)
+{
+   return( CGBitmapEncodingIsRGBABytes( e) || CGBitmapEncodingIsRGBAFloats( e));
+}
+
+
+static inline int   CGBitmapEncodingIsMonochromeBytes( enum CGBitmapEncoding e)
+{
+   return( e == CGBitmapEncodingMonochromeBytes || e == CGBitmapEncodingFlipYMonochromeBytes);
+}
+
+
+static inline int   CGBitmapEncodingIsMonochromeFloats( enum CGBitmapEncoding e)
+{
+   return( e == CGBitmapEncodingMonochromeFloats || e == CGBitmapEncodingFlipYMonochromeFloats);
+}
+
+
+static inline int   CGBitmapEncodingIsMonochrome( enum CGBitmapEncoding e)
+{
+   return( CGBitmapEncodingIsMonochromeBytes( e) || CGBitmapEncodingIsMonochromeFloats( e));
+}
+
 
 
 // this is a a mulle addition
@@ -291,6 +336,31 @@ static inline NSInteger
    return( info.stride * point.y + point.x * CGBitmapEncodingGetPixelSize( info.encoding));
 }
 
+
+// There is also an iterator in CGBitmap.c, which may need to be exposed
+//
+// curr is start of line, not end of line, for sequential stepping
+static inline void *
+  CGBitmapInfoPreviousLineBytes( struct CGBitmapInfo info, void *curr)
+{
+   return( &((uint8_t *) curr)[ - (NSInteger) info.stride]);
+}
+
+// curr is start of line, not end of line, for sequential stepping
+static inline void *
+  CGBitmapInfoNextLineBytes( struct CGBitmapInfo info, void *curr)
+{
+   return( &((uint8_t *) curr)[ info.stride]);
+}
+
+// curr is start of image
+static inline void *
+  CGBitmapInfoGetLineBytes( struct CGBitmapInfo info, NSInteger y, void *bytes)
+{
+   return( &((uint8_t *) bytes)[ CGBitmapInfoGetLineByteOffset( info, y)]);
+}
+
+
 // returns NULL  : conversion not possible
 //         bytes : conversion not necessary, returned unchanged
 //         else  : convered bytes (you need to free them)
@@ -332,15 +402,13 @@ static inline void   CGBitmapDone( struct CGBitmap *p)
 
 static inline int   _CGBitmapHasRGBABytesEncoding( struct CGBitmap *p)
 {
-   return( p->info.encoding == CGBitmapEncodingRGBABytes
-           || p->info.encoding == CGBitmapEncodingFlipYRGBABytes);
+   return( CGBitmapEncodingIsRGBABytes( p->info.encoding));
 }
 
 
 static inline int   _CGBitmapHasGrayscaleByteEncoding( struct CGBitmap *p)
 {
-   return( p->info.encoding == CGBitmapEncodingMonochromeBytes
-          || p->info.encoding == CGBitmapEncodingFlipYMonochromeBytes);
+   return( CGBitmapEncodingIsMonochromeBytes( p->info.encoding));
 }
 
 
