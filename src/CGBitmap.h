@@ -69,8 +69,8 @@ static inline struct CGBitmapSize    CGBitmapSizeMake(NSInteger w, NSInteger h)
 #define CGBitmapSizeZero  CGBitmapSizeMake( 0, 0)
 
 
-static inline int   CGBitmapSizeEqualToSize( struct CGBitmapSize a,
-                                             struct CGBitmapSize b)
+static inline int   CGBitmapSizeEqualToBitmapSize( struct CGBitmapSize a,
+                                                   struct CGBitmapSize b)
 {
     return( a.width == b.width && a.height == b.height);
 }
@@ -102,10 +102,12 @@ static inline struct CGBitmapRect    CGBitmapRectMake( NSInteger x,
 // CGBitmapEncodingFlipYRGBABytes. But occasionally it needs to handle other
 // formats as welll.
 //
-// ffffobbbtnnn
-// ------------
-// 109876543210
-// 110000000000
+// ffffobbbtnnn | ssssssss
+// --------------------
+// 11111110000000000
+// 65432109876543210
+//
+// s: pixel size in bytes
 // n: color count 0-7
 // t: 0 integer 1: FP
 // b: 0: char/float  1:int16_t,double  2:int32_t, 3: int64_t
@@ -113,40 +115,48 @@ static inline struct CGBitmapRect    CGBitmapRectMake( NSInteger x,
 // f: 0 RGB(A)
 // f: 1 HSV
 
-#define  CGBitmapEncodingMake( f, o, b, t, n) \
+#define  CGBitmapEncodingMakeHi( f, o, b, t, n) \
    (((f & 0xF) << 8) | ((o & 0x1) << 7) | ((b & 0x7) << 4) | ((t & 0x1) << 3) | (n & 0x7))
+
+#define  CGBitmapEncodingGetHi( e)  ((e) >> 8)
+#define  CGBitmapEncodingGetLo( e)  ((e) & 0xFF)
+
+#define  CGBitmapEncodingMakeWithHiLo( hi, lo) (((hi) << 8) | ((lo) & 0xFF))
+
+#define  CGBitmapEncodingMake( f, o, b, t, n, s)  \
+   CGBitmapEncodingMakeWithHiLo( CGBitmapEncodingMakeHi( f, o, b, t, n), s)
 
 
 enum CGBitmapEncoding
 {
-   CGBitmapEncodingRGBABytes            = CGBitmapEncodingMake( 0, 0, 0, 0, 4),
-   CGBitmapEncodingFlipYRGBABytes       = CGBitmapEncodingMake( 0, 1, 0, 0, 4),
+   // these two are the only "main" encodings in use
+   CGBitmapEncodingRGBABytes             = CGBitmapEncodingMake( 0, 0, 0, 0, 4, 4 * sizeof( uint8_t)),
+   CGBitmapEncodingFlipYRGBABytes        = CGBitmapEncodingMake( 0, 1, 0, 0, 4, 4 * sizeof( uint8_t)),
+   CGBitmapEncodingRGBAFloats            = CGBitmapEncodingMake( 0, 0, 0, 1, 4, 4 * sizeof( float)),
+   CGBitmapEncodingFlipYRGBAFloats       = CGBitmapEncodingMake( 0, 1, 0, 1, 4, 4 * sizeof( float)),
 
-   // only supported by framebuffer reads ATM
-   CGBitmapEncodingMonochromeBytes      = CGBitmapEncodingMake( 0, 0, 0, 0, 1),
-   CGBitmapEncodingFlipYMonochromeBytes = CGBitmapEncodingMake( 0, 1, 0, 0, 1),
+   // used by framebuffer reads
+   CGBitmapEncodingMonochromeBytes       = CGBitmapEncodingMake( 0, 0, 0, 0, 1, 1 * sizeof( uint8_t)),
+   CGBitmapEncodingFlipYMonochromeBytes  = CGBitmapEncodingMake( 0, 1, 0, 0, 1, 1 * sizeof( uint8_t)),
+   CGBitmapEncodingMonochromeFloats      = CGBitmapEncodingMake( 0, 0, 0, 1, 1, 1 * sizeof( float)),
+   CGBitmapEncodingFlipYMonochromeFloats = CGBitmapEncodingMake( 0, 1, 0, 1, 1, 1 * sizeof( float)),
 
-   // only supported by framebuffer reads ATM
-   CGBitmapEncodingRGBAFloats            = CGBitmapEncodingMake( 0, 0, 0, 1, 4),
-   CGBitmapEncodingFlipYRGBAFloats       = CGBitmapEncodingMake( 0, 1, 0, 1, 4),
-   CGBitmapEncodingMonochromeFloats      = CGBitmapEncodingMake( 0, 0, 0, 1, 1),
-   CGBitmapEncodingFlipYMonochromeFloats = CGBitmapEncodingMake( 0, 1, 0, 1, 1),
-
-   CGBitmapEncodingRGBBytes              = CGBitmapEncodingMake( 0, 0, 0, 0, 3),
-   CGBitmapEncodingFlipYRGBBytes         = CGBitmapEncodingMake( 0, 1, 0, 0, 3),
-   CGBitmapEncodingRGBFloats             = CGBitmapEncodingMake( 0, 0, 0, 1, 3),
-   CGBitmapEncodingFlipYRGBFloats        = CGBitmapEncodingMake( 0, 1, 0, 1, 3),
+   // used by I/O
+   CGBitmapEncodingRGBBytes              = CGBitmapEncodingMake( 0, 0, 0, 0, 3, 3 * sizeof( uint8_t)),
+   CGBitmapEncodingFlipYRGBBytes         = CGBitmapEncodingMake( 0, 1, 0, 0, 3, 3 * sizeof( uint8_t)),
+   CGBitmapEncodingRGBFloats             = CGBitmapEncodingMake( 0, 0, 0, 1, 3, 3 * sizeof( float)),
+   CGBitmapEncodingFlipYRGBFloats        = CGBitmapEncodingMake( 0, 1, 0, 1, 3, 3 * sizeof( float))
 };
 
 
 static inline int  CGBitmapEncodingGetNumberOfColorComponents( enum CGBitmapEncoding e)
 {
-   return( e & 0x7);
+   return( CGBitmapEncodingGetHi( e) & 0x7);
 }
 
 static inline size_t  CGBitmapEncodingGetSizeOfComponent( enum CGBitmapEncoding e)
 {
-   switch( (e >> 3) & 0xF)
+   switch( (CGBitmapEncodingGetHi( e) >> 3) & 0xF)
    {
         // integer
    case 0x0 + (0x00 << 1) : return( sizeof( char));
@@ -167,35 +177,53 @@ static inline int   CGBitmapEncodingHasAlpha( enum CGBitmapEncoding e)
    return( CGBitmapEncodingGetNumberOfColorComponents( e) == 4);
 }
 
-// for now, as we don't have float and other representations
-static inline size_t  CGBitmapEncodingGetPixelSize( enum CGBitmapEncoding e)
+
+static inline size_t   CGBitmapEncodingGetPixelSize( enum CGBitmapEncoding e)
 {
-   return( CGBitmapEncodingGetNumberOfColorComponents( e) * CGBitmapEncodingGetSizeOfComponent( e));
+   assert( (CGBitmapEncodingGetNumberOfColorComponents( e) *
+            CGBitmapEncodingGetSizeOfComponent( e)) == CGBitmapEncodingGetLo( e));
+   return( CGBitmapEncodingGetLo( e));
 }
+
 
 static inline int  CGBitmapEncodingIsFlipped( enum CGBitmapEncoding e)
 {
-   return( (e >> 7) & 0x1);
+   return( (CGBitmapEncodingGetHi( e) >> 7) & 0x1);
 }
 
 
 static inline int  CGBitmapEncodingByFlipping( enum CGBitmapEncoding e)
 {
-   return( e ^ 0x80);
+   NSInteger   hi;
+   NSInteger   lo;
+
+   hi = CGBitmapEncodingGetHi( e);
+   lo = CGBitmapEncodingGetLo( e);
+   return( CGBitmapEncodingMakeWithHiLo( hi ^ 0x80, lo));
 }
+
+static inline int  CGBitmapEncodingByRemovingFlipping( enum CGBitmapEncoding e)
+{
+   NSInteger   hi;
+   NSInteger   lo;
+
+   hi = CGBitmapEncodingGetHi( e);
+   lo = CGBitmapEncodingGetLo( e);
+   return( CGBitmapEncodingMakeWithHiLo( hi & ~0x80, lo));
+}
+
 
 
 static inline int  CGBitmapEncodingIsFP( enum CGBitmapEncoding e)
 {
-   return( (e >> 3) & 0x1);
+   return( (CGBitmapEncodingGetHi( e) >> 3) & 0x1);
 }
 
 
 static inline int  CGBitmapEncodingGetColorSpace( enum CGBitmapEncoding e)
 {
-   return( e >> 8);
+   return( CGBitmapEncodingGetHi( e) >> 8);
 }
-
 
 
 static inline int   CGBitmapEncodingIsRGBABytes( enum CGBitmapEncoding e)
@@ -234,7 +262,6 @@ static inline int   CGBitmapEncodingIsMonochrome( enum CGBitmapEncoding e)
 }
 
 
-
 // this is a a mulle addition
 struct CGBitmapInfo
 {
@@ -261,11 +288,36 @@ static inline struct CGBitmapInfo
                      NSInteger stride,
                      enum CGBitmapEncoding encoding)
 {
+   assert( size.width >= 0);  // 0 is OK, but negative is not
+   assert( size.height >= 0); // 0 is OK, but negative is not
+
    return( (struct CGBitmapInfo){ .size = size,
                                   .stride = stride
                                                 ? stride
                                                 : size.width * CGBitmapEncodingGetPixelSize( encoding),
                                   .encoding = encoding});
+}
+
+
+static inline struct CGBitmapInfo
+   CGBitmapInfoMakeWH( NSInteger w,
+                       NSInteger h,
+                       NSInteger stride,
+                       enum CGBitmapEncoding encoding)
+{
+   return( CGBitmapInfoMake( CGBitmapSizeMake( w, h), stride, encoding));
+}
+
+static inline struct CGBitmapInfo
+   CGBitmapInfoMakeWHRGBABytes( NSInteger w, NSInteger h)
+{
+   return( CGBitmapInfoMake( CGBitmapSizeMake( w, h), 0, CGBitmapEncodingRGBABytes));
+}
+
+
+static inline int  CGBitmapInfoEqualToBitmapInfo( struct CGBitmapInfo a,  struct CGBitmapInfo b)
+{
+   return( ! memcmp( &a, &b, sizeof( struct CGBitmapInfo)));
 }
 
 
@@ -301,14 +353,15 @@ static inline NSUInteger   CGBitmapInfoGetAllocationSize( struct CGBitmapInfo in
    NSInteger   size;
 
    size = info.stride * info.size.height;
-   return( size < 0 ? -size : size);
+   return( size < 0 ? -size : size); // stride may be negative ?
+                                     // doesn't that clash with FlipY ?
 }
 
 //
 // This is always less or equal to stride. Stride could have some padding
 // pixels.
 //
-static inline NSInteger   CGBitmapInfoGetLineSize( struct CGBitmapInfo info)
+static inline NSInteger   CGBitmapInfoGetLineLength( struct CGBitmapInfo info)
 {
    NSInteger   nPixels;
 
@@ -337,18 +390,19 @@ static inline NSInteger
 }
 
 
+
 // There is also an iterator in CGBitmap.c, which may need to be exposed
 //
 // curr is start of line, not end of line, for sequential stepping
 static inline void *
-  CGBitmapInfoPreviousLineBytes( struct CGBitmapInfo info, void *curr)
+  CGBitmapInfoGetPreviousLineBytes( struct CGBitmapInfo info, void *curr)
 {
    return( &((uint8_t *) curr)[ - (NSInteger) info.stride]);
 }
 
 // curr is start of line, not end of line, for sequential stepping
 static inline void *
-  CGBitmapInfoNextLineBytes( struct CGBitmapInfo info, void *curr)
+  CGBitmapInfoGetNextLineBytes( struct CGBitmapInfo info, void *curr)
 {
    return( &((uint8_t *) curr)[ info.stride]);
 }
@@ -361,21 +415,29 @@ static inline void *
 }
 
 
-// returns NULL  : conversion not possible
-//         bytes : conversion not necessary, returned unchanged
-//         else  : convered bytes (you need to free them)
-void   *CGBitmapConvertBytesToEncoding( void *srcBytes,
-                                        struct CGBitmapInfo srcInfo,
-                                        enum CGBitmapEncoding dstEncoding,
-                                        struct mulle_allocator *allocator);
+
+// curr is start of image
+static inline void *
+  CGBitmapInfoGetPixelBytes( struct CGBitmapInfo info, struct CGBitmapPoint origin, void *bytes)
+{
+   return( &((uint8_t *) bytes)[ CGBitmapInfoGetLineByteOffset( info, origin.y) +
+                                 origin.x * CGBitmapEncodingGetPixelSize( info.encoding)]);
+}
+
+// curr is start of image
+static inline void *
+  CGBitmapInfoGetSentinelBytes( struct CGBitmapInfo info, void *bytes)
+{
+   return( CGBitmapInfoGetPixelBytes( info, CGBitmapPointMake( info.size.width, info.size.height), bytes));
+}
 
 
 
 struct CGBitmap
 {
    void                     *bytes;
-   struct mulle_allocator   *allocator;
    struct CGBitmapInfo      info;
+   struct mulle_allocator   *allocator;
 };
 
 
@@ -387,10 +449,26 @@ static inline void   CGBitmapInit( struct CGBitmap *p,
    if( ! p)
       return;
 
+   assert( info.size.width >= 0);
+   assert( info.size.height >= 0);
+
    p->bytes     = bytes;
    p->info      = info;
    p->allocator = allocator; // if NULL no free
 }
+
+// This is a generic (super slow) conversion routine for bitmaps of different
+// sized and encodings.
+//
+// return values:
+// -1 invalid input (e.g. source or dest is too small)
+// 0 image is already compatible, dstImage will be zeroed
+// 1 dstImage contains fresh image that needs to be freed eventually
+//
+int   CGBitmapInitWithBitmapConvertedToEncoding( struct CGBitmap *dstImage,
+                                                 struct CGBitmapInfo dstInfo,
+                                                 struct CGBitmap image,
+                                                 struct mulle_allocator *allocator);
 
 
 static inline void   CGBitmapDone( struct CGBitmap *p)
@@ -406,9 +484,39 @@ static inline int   _CGBitmapHasRGBABytesEncoding( struct CGBitmap *p)
 }
 
 
-static inline int   _CGBitmapHasGrayscaleByteEncoding( struct CGBitmap *p)
+static inline int   _CGBitmapHasMonochromeByteEncoding( struct CGBitmap *p)
 {
    return( CGBitmapEncodingIsMonochromeBytes( p->info.encoding));
+}
+
+
+static inline void *
+  _CGBitmapGetLineBytes( struct CGBitmap *p, NSUInteger y)
+{
+   return( CGBitmapInfoGetLineBytes( p->info, y, p->bytes));
+}
+
+static inline NSInteger
+  _CGBitmapGetLineLength( struct CGBitmap *p)
+{
+   return( CGBitmapInfoGetLineLength( p->info));
+}
+
+
+
+// random access lookup
+static inline void *
+  _CGBitmapGetPixelBytes( struct CGBitmap *p, struct CGBitmapPoint point)
+{
+
+   return( CGBitmapInfoGetPixelBytes( p->info, point, p->bytes));
+}
+
+static inline void *
+  _CGBitmapGetSentinelBytes( struct CGBitmap *p)
+{
+
+   return( CGBitmapInfoGetSentinelBytes( p->info, p->bytes));
 }
 
 

@@ -1,16 +1,11 @@
 #include "CGBitmap.h"
 
+
 // https://stackoverflow.com/questions/14330/rgb-to-monochrome-conversion
-static void   *MonochromeByteIO( void *p_in, float rgba[ 4], int write)
+static void   *MonochromeByteRead( void *p_in, float rgba[ 4])
 {
    uint8_t   *p = p_in;
    float    mono;
-   if( write)
-   {  // little 'f's really make a difference in generated code!
-      mono = (0.2125f * rgba[ 0]) + (0.7154f * rgba[ 1]) + (0.0721f * rgba[ 2]);
-      *p++ = (uint8_t) (mono / 255.0f);
-      return( p);
-   }
 
    mono     = *p++ / 255.0f;
    rgba[ 0] = 0.2125f * mono;
@@ -20,21 +15,28 @@ static void   *MonochromeByteIO( void *p_in, float rgba[ 4], int write)
    return( p);
 }
 
+static void   *MonochromeByteWrite( void *p_in, float rgba[ 4])
+{
+   uint8_t   *p = p_in;
+   float    mono;
+
+   // little 'f's really make a difference in generated code!
+   mono = (0.2125f * rgba[ 0] * rgba[ 3]) +
+          (0.7154f * rgba[ 1] * rgba[ 3]) +
+          (0.0721f * rgba[ 2] * rgba[ 3]);
+   *p++ = (uint8_t) (mono * 255.0f);
+   return( p);
+}
+
+
 
 // https://stackoverflow.com/questions/14330/rgb-to-monochrome-conversion
-static void   *MonochromeFloatIO( void *p_in, float rgba[ 4], int write)
+static void   *MonochromeFloatRead( void *p_in, float rgba[ 4])
 {
    float   *p = p_in;
    float   mono;
 
-   if( write)
-   {
-      mono = (0.2125f * rgba[ 0]) + (0.7154f * rgba[ 1]) + (0.0721f * rgba[ 2]);
-      *p++ = mono;
-      return( p);
-   }
-
-   mono     = *p++;
+   mono     = *p++ / 255.0f;
    rgba[ 0] = 0.2125f * mono;
    rgba[ 1] = 0.7154f * mono;
    rgba[ 2] = 0.0721f * mono;
@@ -42,18 +44,20 @@ static void   *MonochromeFloatIO( void *p_in, float rgba[ 4], int write)
    return( p);
 }
 
+static void   *MonochromeFloatWrite( void *p_in, float rgba[ 4])
+{
+   float   *p = p_in;
+   float   mono;
 
-static void   *RGBBytesIO( void *p_in, float rgba[ 4], int write)
+   mono = (0.2125f * rgba[ 0]) + (0.7154f * rgba[ 1]) + (0.0721f * rgba[ 2]);
+   *p++ = mono;
+   return( p);
+}
+
+
+static void   *RGBBytesRead( void *p_in, float rgba[ 4])
 {
    uint8_t   *p = p_in;
-
-   if( write)
-   {
-      *p++ = (uint8_t) (rgba[ 0] * 255.0f);
-      *p++ = (uint8_t) (rgba[ 1] * 255.0f);
-      *p++ = (uint8_t) (rgba[ 2] * 255.0f);
-      return( p);
-   }
 
    rgba[ 0] = *p++ / 255.0f;
    rgba[ 1] = *p++ / 255.0f;
@@ -62,18 +66,21 @@ static void   *RGBBytesIO( void *p_in, float rgba[ 4], int write)
    return( p);
 }
 
+static void   *RGBBytesWrite( void *p_in, float rgba[ 4])
+{
+   uint8_t   *p = p_in;
 
-static void   *RGBFloatsIO( void *p_in, float rgba[ 4], int write)
+   *p++ = (uint8_t) (rgba[ 0] * rgba[ 3] *  255.0f); // premultiply alpha
+   *p++ = (uint8_t) (rgba[ 1] * rgba[ 3] * 255.0f);
+   *p++ = (uint8_t) (rgba[ 2] * rgba[ 3] * 255.0f);
+   return( p);
+}
+
+
+
+static void   *RGBFloatsRead( void *p_in, float rgba[ 4])
 {
    float   *p = p_in;
-
-   if( write)
-   {
-      *p++ = rgba[ 0];
-      *p++ = rgba[ 1];
-      *p++ = rgba[ 2];
-      return( p);
-   }
 
    rgba[ 0] = *p++;
    rgba[ 1] = *p++;
@@ -83,54 +90,93 @@ static void   *RGBFloatsIO( void *p_in, float rgba[ 4], int write)
 }
 
 
-static void   *RGBAFloatsIO( void *p_in, float rgba[ 4], int write)
+static void   *RGBFloatsWrite( void *p_in, float rgba[ 4])
 {
-   if( write)
-      memcpy( p_in, rgba, sizeof( float[ 4]));
-   else
-      memcpy( rgba, p_in, sizeof( float[ 4]));
+   float   *p = p_in;
+
+   *p++ = rgba[ 0] * rgba[ 3];  // premultiply alpha
+   *p++ = rgba[ 1] * rgba[ 3];
+   *p++ = rgba[ 2] * rgba[ 3];
+   return( p);
+}
+
+
+static void   *RGBAFloatsRead( void *p_in, float rgba[ 4])
+{
+   memcpy( rgba, p_in, sizeof( float[ 4]));
    return( ((uint8_t *) p_in) + sizeof( float[ 4]));
 }
 
 
-static void   *RGBABytesIO( void *p_in, float rgba[ 4], int write)
+static void   *RGBAFloatsWrite( void *p_in, float rgba[ 4])
+{
+   memcpy( p_in, rgba, sizeof( float[ 4]));
+   return( ((uint8_t *) p_in) + sizeof( float[ 4]));
+}
+
+
+static void   *RGBABytesRead( void *p_in, float rgba[ 4])
 {
    uint8_t   *p = p_in;
-
-   if( write)
-   {
-      *p++ = (uint8_t) (rgba[ 0] * 255.0f);
-      *p++ = (uint8_t) (rgba[ 1] * 255.0f);
-      *p++ = (uint8_t) (rgba[ 2] * 255.0f);
-      *p++ = (uint8_t) (rgba[ 3] * 255.0f);
-      return( p);
-   }
 
    rgba[ 0] = *p++ / 255.0f;
    rgba[ 1] = *p++ / 255.0f;
    rgba[ 2] = *p++ / 255.0f;
-   rgba[ 2] = *p++ / 255.0f;
+   rgba[ 3] = *p++ / 255.0f;
    return( p);
 }
 
-typedef void  *(*IO_function_t)( void *p_in, float rgba[ 4], int write);
 
-static IO_function_t  IOFunctionForEncoding( enum CGBitmapEncoding encoding)
+static void   *RGBABytesWrite( void *p_in, float rgba[ 4])
+{
+   uint8_t   *p = p_in;
+
+   *p++ = (uint8_t) (rgba[ 0] * 255.0f);
+   *p++ = (uint8_t) (rgba[ 1] * 255.0f);
+   *p++ = (uint8_t) (rgba[ 2] * 255.0f);
+   *p++ = (uint8_t) (rgba[ 3] * 255.0f);
+   return( p);
+}
+
+
+typedef void  *(*IO_function_t)( void *bytes, float rgba[ 4]);
+
+static IO_function_t  IOFunctionForReadingEncoding( enum CGBitmapEncoding encoding)
 {
    switch( encoding)
    {
    case CGBitmapEncodingRGBABytes             :
-   case CGBitmapEncodingFlipYRGBABytes        : return( RGBABytesIO);
+   case CGBitmapEncodingFlipYRGBABytes        : return( RGBABytesRead);
    case CGBitmapEncodingRGBAFloats            :
-   case CGBitmapEncodingFlipYRGBAFloats       : return( RGBAFloatsIO);
+   case CGBitmapEncodingFlipYRGBAFloats       : return( RGBAFloatsRead);
    case CGBitmapEncodingMonochromeBytes       :
-   case CGBitmapEncodingFlipYMonochromeBytes  : return( MonochromeByteIO);
+   case CGBitmapEncodingFlipYMonochromeBytes  : return( MonochromeByteRead);
    case CGBitmapEncodingMonochromeFloats      :
-   case CGBitmapEncodingFlipYMonochromeFloats : return( MonochromeFloatIO);
+   case CGBitmapEncodingFlipYMonochromeFloats : return( MonochromeFloatRead);
    case CGBitmapEncodingRGBBytes              :
-   case CGBitmapEncodingFlipYRGBBytes         : return( RGBBytesIO);
+   case CGBitmapEncodingFlipYRGBBytes         : return( RGBBytesRead);
    case CGBitmapEncodingRGBFloats             :
-   case CGBitmapEncodingFlipYRGBFloats        : return( RGBFloatsIO);
+   case CGBitmapEncodingFlipYRGBFloats        : return( RGBFloatsRead);
+   }
+}
+
+
+static IO_function_t  IOFunctionForWritingEncoding( enum CGBitmapEncoding encoding)
+{
+   switch( encoding)
+   {
+   case CGBitmapEncodingRGBABytes             :
+   case CGBitmapEncodingFlipYRGBABytes        : return( RGBABytesWrite);
+   case CGBitmapEncodingRGBAFloats            :
+   case CGBitmapEncodingFlipYRGBAFloats       : return( RGBAFloatsWrite);
+   case CGBitmapEncodingMonochromeBytes       :
+   case CGBitmapEncodingFlipYMonochromeBytes  : return( MonochromeByteWrite);
+   case CGBitmapEncodingMonochromeFloats      :
+   case CGBitmapEncodingFlipYMonochromeFloats : return( MonochromeFloatWrite);
+   case CGBitmapEncodingRGBBytes              :
+   case CGBitmapEncodingFlipYRGBBytes         : return( RGBBytesWrite);
+   case CGBitmapEncodingRGBFloats             :
+   case CGBitmapEncodingFlipYRGBFloats        : return( RGBFloatsWrite);
    }
 }
 
@@ -154,15 +200,15 @@ static void   CGBitmapLineIteratorInit( struct CGBitmapLineIterator *p,
    stride       = CGBitmapInfoGetStride( info);
 
    p->curr      = bytes;
-   p->lineSize  = CGBitmapInfoGetLineSize( info);
+   p->lineSize  = CGBitmapInfoGetLineLength( info);
 
    if( CGBitmapEncodingIsFlipped( encoding))
    {
+      p->sentinel = &p->curr[ CGBitmapInfoGetLineByteOffset( info, -1)];
       p->curr    += CGBitmapInfoGetLineByteOffset( info, info.size.height - 1);
       // after we consumed a line, move back to where we started and then
       // subtract the stride to get to the previous line
       p->offset   = - (NSInteger) p->lineSize - stride;
-      p->sentinel = &p->curr[ - stride];
    }
    else
    {
@@ -207,68 +253,121 @@ static inline void
    dstSentinel = &dst->curr[ dst->lineSize];
    while( dst->curr < dstSentinel)
    {
-      src->curr = (*srcIO)( src->curr, rgba, 0);
-      dst->curr = (*dstIO)( dst->curr, rgba, 1);
+      src->curr = (*srcIO)( src->curr, rgba);
+      dst->curr = (*dstIO)( dst->curr, rgba);
    }
 
    src->curr = &src->curr[ src->offset];
-   src->curr = &src->curr[ src->offset];
+   dst->curr = &dst->curr[ dst->offset];
 }
 
 
 // not "fast", but fairly small. Generally one does not use this routine
 // that's a job OpenGL will do for us. But sometimes it can be convenient
 // to have.
-void   *CGBitmapConvertBytesToEncoding( void *srcBytes,
-                                        struct CGBitmapInfo srcInfo,
-                                        enum CGBitmapEncoding dstEncoding,
-                                        struct mulle_allocator *allocator)
+int   CGBitmapInitWithBitmapConvertedToEncoding( struct CGBitmap *dstImage,
+                                                 struct CGBitmapInfo dstInfo,
+                                                 struct CGBitmap image,
+                                                 struct mulle_allocator *allocator)
 {
    enum CGBitmapEncoding          srcEncoding;
-   struct CGBitmapInfo            dstInfo;
-   size_t                         dstSize;
+   enum CGBitmapEncoding          dstEncoding;
    void                           *dstBytes;
    struct CGBitmapLineIterator    dstRover;
    struct CGBitmapLineIterator    srcRover;
    IO_function_t                  srcIO;
    IO_function_t                  dstIO;
+   NSUInteger                     length;
+   struct CGBitmapPoint           dstPoint;
+   struct CGBitmapPoint           srcPoint;
+   double                         srcX, srcY;
+   double                         dx, dy;
+   float                          rgba[ 4];
+   void                           *p;
+   void                           *q;
 
-   if( ! srcBytes)
-      return( srcBytes);
-   if( srcInfo.size.width < 1 || srcInfo.size.height < 1)
-      return( NULL);
+   if( ! dstImage)
+      return( -1);
+   memset( dstImage, 0, sizeof( *dstImage));
 
-   srcEncoding = CGBitmapInfoGetEncoding( srcInfo);
-   if( dstEncoding == srcEncoding)
-      return( srcBytes);
+   if( ! image.bytes)
+      return( -1);
+   if( CGBitmapInfoEqualToBitmapInfo( image.info, dstInfo))
+      return( 0);
 
-   dstInfo  = CGBitmapInfoMake( srcInfo.size, 0, dstEncoding);
-   dstSize  = CGBitmapInfoGetAllocationSize( dstInfo);
-   dstBytes = mulle_allocator_malloc( allocator, dstSize);
+   if( image.info.size.width < 1 || image.info.size.height < 1)
+      return( -2);
+   if( dstInfo.size.width < 1 || dstInfo.size.height < 1)
+      return( -2);
+
+   srcEncoding = CGBitmapInfoGetEncoding( image.info);
+   dstEncoding = CGBitmapInfoGetEncoding( dstInfo);
+
+   allocator   = allocator ? allocator : &mulle_default_allocator;
+   dstBytes    = mulle_allocator_malloc( allocator, CGBitmapInfoGetAllocationSize( dstInfo));
+
+   CGBitmapInit( dstImage, dstBytes, dstInfo, allocator);
 
    //
    // the conversion is pretty lame: we convert to RGBA float and then
    // convert to what we want, if the encoding differs.
    //
+   dstIO = IOFunctionForWritingEncoding( dstEncoding);
+   srcIO = IOFunctionForReadingEncoding( srcEncoding);
 
-   CGBitmapLineIteratorInit( &dstRover, dstInfo, dstBytes);
-   CGBitmapLineIteratorInit( &srcRover, srcInfo, srcBytes);
-
-   //
-   // the conversion is pretty lame: we convert to RGBA float and then
-   // convert to what we want, if the encoding differs.
-   //
-   dstIO = IOFunctionForEncoding( dstEncoding);
-   srcIO = IOFunctionForEncoding( srcEncoding);
-   if( srcIO == dstIO)  // can just memcpy from top to bottom
+   if( CGBitmapSizeEqualToBitmapSize( dstInfo.size, image.info.size))
    {
+      CGBitmapLineIteratorInit( &dstRover, dstInfo, dstBytes);
+      CGBitmapLineIteratorInit( &srcRover, image.info, image.bytes);
+
+      //
+      // the conversion is pretty lame: we convert to RGBA float and then
+      // convert to what we want, if the encoding differs.
+      //
+      if( CGBitmapEncodingByRemovingFlipping( srcEncoding) == CGBitmapEncodingByRemovingFlipping( dstEncoding))  // can just memcpy from top to bottom
+      {
+         while( CGBitmapLineIteratorHasLines( &dstRover))
+            CGBitmapLineIteratorMemcpyLineIterator( &dstRover, &srcRover);
+         return( 1);
+      }
+
       while( CGBitmapLineIteratorHasLines( &dstRover))
-         CGBitmapLineIteratorMemcpyLineIterator( &dstRover, &srcRover);
-      return( dstBytes);
+         CGBitmapLineIteratorIOCopyLineIterator( &dstRover, dstIO,
+                                                 &srcRover, srcIO);
+      return( 1);
    }
 
-   while( CGBitmapLineIteratorHasLines( &dstRover))
-      CGBitmapLineIteratorIOCopyLineIterator( &dstRover, dstIO,
-                                              &srcRover, srcIO);
-   return( dstBytes);
+   // we hafta scale. So the first shot is we just do a retarded sampling
+   // of the nearest pixel. Would be nice to use OpenGL with a shader for this
+   // but at this level we don't have it. Could do better, but won't for now
+
+   dx = (double) image.info.size.width / dstInfo.size.width;
+   dy = (double) image.info.size.height / dstInfo.size.height;
+
+   // assume double is good enough to avoid precision errors here
+   srcY = 0.0;
+
+   for( dstPoint.y = 0; dstPoint.y < dstInfo.size.height; dstPoint.y++)
+   {
+      srcX         = 0.0;
+      srcPoint.y   = (NSInteger) srcY;
+      srcY        += dy;
+      assert( srcPoint.y < image.info.size.height);
+      q            = _CGBitmapGetLineBytes( dstImage, dstPoint.y);
+
+      for( dstPoint.x = 0; dstPoint.x < dstInfo.size.width; dstPoint.x++)
+      {
+         srcPoint.x = (NSInteger) srcX;
+         srcX      += dx;
+         assert( srcPoint.x < image.info.size.width);
+
+         p = _CGBitmapGetPixelBytes( &image, srcPoint);
+         (*srcIO)( p, rgba);
+         q = (*dstIO)( q, rgba);
+      }
+
+   }
+
+   return( 1);
 }
+

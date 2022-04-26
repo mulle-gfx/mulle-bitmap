@@ -22,7 +22,7 @@ int   bmp_grayscale_write_file( char *filename,
                                 int stridebytes);    // usually same as width
 
 // used for tests who write to stdout
-int   bmpfile_write_rgba32_header( FILE *fp, 
+int   bmpfile_write_rgba32_header( FILE *fp,
                                    unsigned int width,
                                    unsigned int height);
 
@@ -76,7 +76,7 @@ static inline int    mulle_bitmap_rgba32_write_file( struct CGBitmap *bitmap,
 static inline int    mulle_bitmap_grayscale_write_file( struct CGBitmap *bitmap,
                                                         char *filename)
 {
-   if( ! bitmap || ! _CGBitmapHasGrayscaleByteEncoding( bitmap))
+   if( ! bitmap || ! _CGBitmapHasMonochromeByteEncoding( bitmap))
    {
       errno = EINVAL;
       return( -1);
@@ -93,4 +93,4 @@ static inline int    mulle_bitmap_grayscale_write_file( struct CGBitmap *bitmap,
 
 
 
-#endif 
+#endif
