@@ -29,7 +29,6 @@ static void   *MonochromeByteWrite( void *p_in, float rgba[ 4])
 }
 
 
-
 // https://stackoverflow.com/questions/14330/rgb-to-monochrome-conversion
 static void   *MonochromeFloatRead( void *p_in, float rgba[ 4])
 {
@@ -49,7 +48,9 @@ static void   *MonochromeFloatWrite( void *p_in, float rgba[ 4])
    float   *p = p_in;
    float   mono;
 
-   mono = (0.2125f * rgba[ 0]) + (0.7154f * rgba[ 1]) + (0.0721f * rgba[ 2]);
+   mono = (0.2125f * rgba[ 0] * rgba[ 3]) +
+          (0.7154f * rgba[ 1] * rgba[ 3]) +
+          (0.0721f * rgba[ 2] * rgba[ 3]);
    *p++ = mono;
    return( p);
 }
@@ -70,12 +71,11 @@ static void   *RGBBytesWrite( void *p_in, float rgba[ 4])
 {
    uint8_t   *p = p_in;
 
-   *p++ = (uint8_t) (rgba[ 0] * rgba[ 3] *  255.0f); // premultiply alpha
+   *p++ = (uint8_t) (rgba[ 0] * rgba[ 3] * 255.0f); // premultiply alpha
    *p++ = (uint8_t) (rgba[ 1] * rgba[ 3] * 255.0f);
    *p++ = (uint8_t) (rgba[ 2] * rgba[ 3] * 255.0f);
    return( p);
 }
-
 
 
 static void   *RGBFloatsRead( void *p_in, float rgba[ 4])
@@ -100,7 +100,7 @@ static void   *RGBFloatsWrite( void *p_in, float rgba[ 4])
    return( p);
 }
 
-
+// problem here, endianness...
 static void   *RGBAFloatsRead( void *p_in, float rgba[ 4])
 {
    memcpy( rgba, p_in, sizeof( float[ 4]));
@@ -361,11 +361,12 @@ int   CGBitmapInitWithBitmapConvertedToEncoding( struct CGBitmap *dstImage,
          srcX      += dx;
          assert( srcPoint.x < image.info.size.width);
 
+         // TODO: could use a multi-pixel sampler to get a nicer
+         //       interpolated color
          p = _CGBitmapGetPixelBytes( &image, srcPoint);
          (*srcIO)( p, rgba);
          q = (*dstIO)( q, rgba);
       }
-
    }
 
    return( 1);

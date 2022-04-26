@@ -424,14 +424,6 @@ static inline void *
                                  origin.x * CGBitmapEncodingGetPixelSize( info.encoding)]);
 }
 
-// curr is start of image
-static inline void *
-  CGBitmapInfoGetSentinelBytes( struct CGBitmapInfo info, void *bytes)
-{
-   return( CGBitmapInfoGetPixelBytes( info, CGBitmapPointMake( info.size.width, info.size.height), bytes));
-}
-
-
 
 struct CGBitmap
 {
@@ -511,13 +503,5 @@ static inline void *
 
    return( CGBitmapInfoGetPixelBytes( p->info, point, p->bytes));
 }
-
-static inline void *
-  _CGBitmapGetSentinelBytes( struct CGBitmap *p)
-{
-
-   return( CGBitmapInfoGetSentinelBytes( p->info, p->bytes));
-}
-
 
 #endif
