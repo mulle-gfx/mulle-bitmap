@@ -454,13 +454,16 @@ static inline void   CGBitmapInit( struct CGBitmap *p,
 //
 // return values:
 // -1 invalid input (e.g. source or dest is too small)
-// 0 image is already compatible, dstImage will be zeroed
+// 0 image is already compatible, dstImage will be same as image
+//                                but allocator is zeroed (!). Which
+//                                means calling CGBitmapDone on dstImage
+//                                will not free anything
 // 1 dstImage contains fresh image that needs to be freed eventually
 //
-int   CGBitmapInitWithBitmapConvertedToEncoding( struct CGBitmap *dstImage,
-                                                 struct CGBitmapInfo dstInfo,
-                                                 struct CGBitmap image,
-                                                 struct mulle_allocator *allocator);
+int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
+                                        struct CGBitmapInfo dstInfo,
+                                        struct CGBitmap image,
+                                        struct mulle_allocator *allocator);
 
 
 static inline void   CGBitmapDone( struct CGBitmap *p)
@@ -503,5 +506,11 @@ static inline void *
 
    return( CGBitmapInfoGetPixelBytes( p->info, point, p->bytes));
 }
+
+static inline enum CGBitmapEncoding   _CGBitmapGetEncoding( struct CGBitmap *p)
+{
+   return( CGBitmapInfoGetEncoding( p->info));
+}
+
 
 #endif

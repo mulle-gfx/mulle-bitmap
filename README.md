@@ -4,8 +4,11 @@
 
 Bitmaps use integer coordinates instead of floats like mulle-geometry. The
 datatypes are fairly similiar though. The library can do a limited amount of
-bitmap format conversions. It also contains a small BMP file format
-writer.
+bitmap format conversions, which are very inefficent. They are intended as
+fallback code.
+
+mulle-bitmap also contains a small BMP file format writer. For more file
+formats use [MulleUIImage](//github.com/MulleUI/MulleUIImage).
 
 The `struct CGBitmap` can be used to maintain an uncompressed bitmap. It
 references the bitmap data and contains the information about the bitmap

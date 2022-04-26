@@ -265,10 +265,10 @@ static inline void
 // not "fast", but fairly small. Generally one does not use this routine
 // that's a job OpenGL will do for us. But sometimes it can be convenient
 // to have.
-int   CGBitmapInitWithBitmapConvertedToEncoding( struct CGBitmap *dstImage,
-                                                 struct CGBitmapInfo dstInfo,
-                                                 struct CGBitmap image,
-                                                 struct mulle_allocator *allocator)
+int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
+                                        struct CGBitmapInfo dstInfo,
+                                        struct CGBitmap image,
+                                        struct mulle_allocator *allocator)
 {
    enum CGBitmapEncoding          srcEncoding;
    enum CGBitmapEncoding          dstEncoding;
@@ -288,12 +288,19 @@ int   CGBitmapInitWithBitmapConvertedToEncoding( struct CGBitmap *dstImage,
 
    if( ! dstImage)
       return( -1);
+
    memset( dstImage, 0, sizeof( *dstImage));
 
    if( ! image.bytes)
       return( -1);
+
    if( CGBitmapInfoEqualToBitmapInfo( image.info, dstInfo))
+   {
+      // dstImage should be usable but not free bytes of image
+      dstImage->bytes = image.bytes;
+      dstImage->info  = image.info;
       return( 0);
+   }
 
    if( image.info.size.width < 1 || image.info.size.height < 1)
       return( -2);
