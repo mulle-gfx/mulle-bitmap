@@ -247,7 +247,7 @@ static inline void
                                            struct CGBitmapLineIterator *src,
                                            IO_function_t srcIO)
 {
-   float      rgba[ 4];
+   float     rgba[ 4];
    uint8_t   *dstSentinel;
 
    dstSentinel = &dst->curr[ dst->lineSize];
@@ -285,6 +285,7 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
    float                          rgba[ 4];
    void                           *p;
    void                           *q;
+   int                            needsFlip;
 
    if( ! dstImage)
       return( -1);
@@ -331,7 +332,8 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
       // the conversion is pretty lame: we convert to RGBA float and then
       // convert to what we want, if the encoding differs.
       //
-      if( CGBitmapEncodingByRemovingFlipping( srcEncoding) == CGBitmapEncodingByRemovingFlipping( dstEncoding))  // can just memcpy from top to bottom
+      if( CGBitmapEncodingByRemovingFlipping( srcEncoding) == 
+          CGBitmapEncodingByRemovingFlipping( dstEncoding))  // can just memcpy from top to bottom
       {
          while( CGBitmapLineIteratorHasLines( &dstRover))
             CGBitmapLineIteratorMemcpyLineIterator( &dstRover, &srcRover);
@@ -347,6 +349,7 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
    // we hafta scale. So the first shot is we just do a retarded sampling
    // of the nearest pixel. Would be nice to use OpenGL with a shader for this
    // but at this level we don't have it. Could do better, but won't for now
+   // and the GPU should be used for this anyway
 
    dx = (double) image.info.size.width / dstInfo.size.width;
    dy = (double) image.info.size.height / dstInfo.size.height;
@@ -354,6 +357,13 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
    // assume double is good enough to avoid precision errors here
    srcY = 0.0;
 
+   needsFlip = CGBitmapEncodingIsFlipped( srcEncoding) ^ CGBitmapEncodingIsFlipped( dstEncoding);
+   if( needsFlip)
+   {
+      dy   = - dy;
+      srcY = (double) (image.info.size.height - 1);
+   }
+   
    for( dstPoint.y = 0; dstPoint.y < dstInfo.size.height; dstPoint.y++)
    {
       srcX         = 0.0;
@@ -361,13 +371,13 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
       srcY        += dy;
       assert( srcPoint.y < image.info.size.height);
       q            = _CGBitmapGetLineBytes( dstImage, dstPoint.y);
-
+ 
       for( dstPoint.x = 0; dstPoint.x < dstInfo.size.width; dstPoint.x++)
       {
          srcPoint.x = (NSInteger) srcX;
          srcX      += dx;
          assert( srcPoint.x < image.info.size.width);
-
+ 
          // TODO: could use a multi-pixel sampler to get a nicer
          //       interpolated color
          p = _CGBitmapGetPixelBytes( &image, srcPoint);
@@ -375,7 +385,6 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
          q = (*dstIO)( q, rgba);
       }
    }
-
    return( 1);
 }
 

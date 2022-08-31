@@ -38,7 +38,7 @@ int   bmpfile_write_grayscale_bitmap( FILE *fp,
                                       int stridebytes);
 
 //
-// dumps to /tmp/bitmap-0000.bmp
+// dumps to ./bitmap-0000.bmp
 //
 int    mulle_rgba_dump( void *image,
                         unsigned int width,         // in pixels
