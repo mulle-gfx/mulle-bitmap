@@ -34,68 +34,68 @@ typedef intptr_t    NSInteger;
 
 
 // This is pixel position, not byte offset
-struct CGBitmapPoint
+struct MulleIntegerPoint
 {
    NSInteger   x;
    NSInteger   y;
 };
 
-static inline struct CGBitmapPoint    CGBitmapPointMake( NSInteger x, NSInteger y)
+static inline struct MulleIntegerPoint    MulleIntegerPointMake( NSInteger x, NSInteger y)
 {
-   return( (struct CGBitmapPoint){ .x = x, .y = y });
+   return( (struct MulleIntegerPoint){ .x = x, .y = y });
 }
 
-#define CGBitmapPointZero   CGBitmapPointMake( 0, 0)
+#define MulleIntegerPointZero   MulleIntegerPointMake( 0, 0)
 
 
 //
 // these are pixel values, not bytes. To get to the size of a line
 // multiply width with sizeof( pixel)
 //
-struct CGBitmapSize
+struct MulleIntegerSize
 {
    NSInteger   width;
    NSInteger   height;
 };
 
-static inline struct CGBitmapSize    CGBitmapSizeMake(NSInteger w, NSInteger h)
+static inline struct MulleIntegerSize    MulleIntegerSizeMake(NSInteger w, NSInteger h)
 {
    assert( w >= 0);
    assert( h >= 0);
 
-   return( (struct CGBitmapSize){ .width = w, .height = h });
+   return( (struct MulleIntegerSize){ .width = w, .height = h });
 }
 
-#define CGBitmapSizeZero  CGBitmapSizeMake( 0, 0)
+#define MulleIntegerSizeZero  MulleIntegerSizeMake( 0, 0)
 
 
-static inline int   CGBitmapSizeEqualToBitmapSize( struct CGBitmapSize a,
-                                                   struct CGBitmapSize b)
+static inline int   MulleIntegerSizeEqualToIntegerSize( struct MulleIntegerSize a,
+                                                     struct MulleIntegerSize b)
 {
     return( a.width == b.width && a.height == b.height);
 }
 
 
-struct CGBitmapRect
+struct MulleIntegerRect
 {
-   struct CGBitmapPoint   origin;
-   struct CGBitmapSize    size;
+   struct MulleIntegerPoint   origin;
+   struct MulleIntegerSize    size;
 };
 
-static inline struct CGBitmapRect    CGBitmapRectMake( NSInteger x,
-                                                       NSInteger y,
-                                                       NSInteger w,
-                                                       NSInteger h)
+static inline struct MulleIntegerRect    MulleIntegerRectMake( NSInteger x,
+                                                         NSInteger y,
+                                                         NSInteger w,
+                                                         NSInteger h)
 {
-   return( (struct CGBitmapRect){ .origin.x = x,
-                                  .origin.y = y,
-                                  .size.width = w,
-                                  .size.height = h
-                                });
+   return( (struct MulleIntegerRect){ .origin.x = x,
+                                   .origin.y = y,
+                                   .size.width = w,
+                                   .size.height = h
+                                 });
 }
 
 
-#define CGBitmapRectZero   CGBitmapRectMake( 0, 0, 0, 0)
+#define MulleIntegerRectZero   MulleIntegerRectMake( 0, 0, 0, 0)
 
 
 // MulleCG can only draw CGBitmapEncodingRGBABytes and
@@ -148,13 +148,16 @@ enum CGBitmapEncoding
    CGBitmapEncodingFlipYRGBFloats        = CGBitmapEncodingMake( 0, 1, 0, 1, 3, 3 * sizeof( float))
 };
 
+typedef uintptr_t   CGBitmapEncoding;
 
-static inline int  CGBitmapEncodingGetNumberOfColorComponents( enum CGBitmapEncoding e)
+
+static inline int  CGBitmapEncodingGetNumberOfColorComponents( CGBitmapEncoding e)
 {
    return( CGBitmapEncodingGetHi( e) & 0x7);
 }
 
-static inline size_t  CGBitmapEncodingGetSizeOfComponent( enum CGBitmapEncoding e)
+
+static inline size_t  CGBitmapEncodingGetSizeOfComponent( CGBitmapEncoding e)
 {
    switch( (CGBitmapEncodingGetHi( e) >> 3) & 0xF)
    {
@@ -171,14 +174,14 @@ static inline size_t  CGBitmapEncodingGetSizeOfComponent( enum CGBitmapEncoding 
 }
 
 
-static inline int   CGBitmapEncodingHasAlpha( enum CGBitmapEncoding e)
+static inline int   CGBitmapEncodingHasAlpha( CGBitmapEncoding e)
 {
    // seems true for now
    return( CGBitmapEncodingGetNumberOfColorComponents( e) == 4);
 }
 
 
-static inline size_t   CGBitmapEncodingGetPixelSize( enum CGBitmapEncoding e)
+static inline size_t   CGBitmapEncodingGetPixelSize( CGBitmapEncoding e)
 {
    assert( (CGBitmapEncodingGetNumberOfColorComponents( e) *
             CGBitmapEncodingGetSizeOfComponent( e)) == CGBitmapEncodingGetLo( e));
@@ -186,13 +189,13 @@ static inline size_t   CGBitmapEncodingGetPixelSize( enum CGBitmapEncoding e)
 }
 
 
-static inline int  CGBitmapEncodingIsFlipped( enum CGBitmapEncoding e)
+static inline int  CGBitmapEncodingIsFlipped( CGBitmapEncoding e)
 {
    return( (CGBitmapEncodingGetHi( e) >> 7) & 0x1);
 }
 
 
-static inline int  CGBitmapEncodingByFlipping( enum CGBitmapEncoding e)
+static inline int  CGBitmapEncodingByFlipping( CGBitmapEncoding e)
 {
    NSInteger   hi;
    NSInteger   lo;
@@ -202,7 +205,7 @@ static inline int  CGBitmapEncodingByFlipping( enum CGBitmapEncoding e)
    return( CGBitmapEncodingMakeWithHiLo( hi ^ 0x80, lo));
 }
 
-static inline int  CGBitmapEncodingByRemovingFlipping( enum CGBitmapEncoding e)
+static inline int  CGBitmapEncodingByRemovingFlipping( CGBitmapEncoding e)
 {
    NSInteger   hi;
    NSInteger   lo;
@@ -214,49 +217,49 @@ static inline int  CGBitmapEncodingByRemovingFlipping( enum CGBitmapEncoding e)
 
 
 
-static inline int  CGBitmapEncodingIsFP( enum CGBitmapEncoding e)
+static inline int  CGBitmapEncodingIsFP( CGBitmapEncoding e)
 {
    return( (CGBitmapEncodingGetHi( e) >> 3) & 0x1);
 }
 
 
-static inline int  CGBitmapEncodingGetColorSpace( enum CGBitmapEncoding e)
+static inline int  CGBitmapEncodingGetColorSpace( CGBitmapEncoding e)
 {
    return( CGBitmapEncodingGetHi( e) >> 8);
 }
 
 
-static inline int   CGBitmapEncodingIsRGBABytes( enum CGBitmapEncoding e)
+static inline int   CGBitmapEncodingIsRGBABytes( CGBitmapEncoding e)
 {
    return( e == CGBitmapEncodingRGBABytes || e == CGBitmapEncodingFlipYRGBABytes);
 }
 
 
-static inline int   CGBitmapEncodingIsRGBAFloats( enum CGBitmapEncoding e)
+static inline int   CGBitmapEncodingIsRGBAFloats( CGBitmapEncoding e)
 {
    return( e == CGBitmapEncodingRGBAFloats || e == CGBitmapEncodingFlipYRGBAFloats);
 }
 
 
-static inline int   CGBitmapEncodingIsRGBA( enum CGBitmapEncoding e)
+static inline int   CGBitmapEncodingIsRGBA( CGBitmapEncoding e)
 {
    return( CGBitmapEncodingIsRGBABytes( e) || CGBitmapEncodingIsRGBAFloats( e));
 }
 
 
-static inline int   CGBitmapEncodingIsMonochromeBytes( enum CGBitmapEncoding e)
+static inline int   CGBitmapEncodingIsMonochromeBytes( CGBitmapEncoding e)
 {
    return( e == CGBitmapEncodingMonochromeBytes || e == CGBitmapEncodingFlipYMonochromeBytes);
 }
 
 
-static inline int   CGBitmapEncodingIsMonochromeFloats( enum CGBitmapEncoding e)
+static inline int   CGBitmapEncodingIsMonochromeFloats( CGBitmapEncoding e)
 {
    return( e == CGBitmapEncodingMonochromeFloats || e == CGBitmapEncodingFlipYMonochromeFloats);
 }
 
 
-static inline int   CGBitmapEncodingIsMonochrome( enum CGBitmapEncoding e)
+static inline int   CGBitmapEncodingIsMonochrome( CGBitmapEncoding e)
 {
    return( CGBitmapEncodingIsMonochromeBytes( e) || CGBitmapEncodingIsMonochromeFloats( e));
 }
@@ -265,9 +268,9 @@ static inline int   CGBitmapEncodingIsMonochrome( enum CGBitmapEncoding e)
 // this is a a mulle addition
 struct CGBitmapInfo
 {
-   struct CGBitmapSize     size;
+   struct MulleIntegerSize    size;
    NSInteger               stride;
-   enum CGBitmapEncoding   encoding;
+   CGBitmapEncoding        encoding;
 };
 
 
@@ -284,9 +287,9 @@ struct CGBitmapInfo
 //
 
 static inline struct CGBitmapInfo
-   CGBitmapInfoMake( struct CGBitmapSize size,
+   CGBitmapInfoMake( struct MulleIntegerSize size,
                      NSInteger stride,
-                     enum CGBitmapEncoding encoding)
+                     CGBitmapEncoding encoding)
 {
    assert( size.width >= 0);  // 0 is OK, but negative is not
    assert( size.height >= 0); // 0 is OK, but negative is not
@@ -303,15 +306,15 @@ static inline struct CGBitmapInfo
    CGBitmapInfoMakeWH( NSInteger w,
                        NSInteger h,
                        NSInteger stride,
-                       enum CGBitmapEncoding encoding)
+                       CGBitmapEncoding encoding)
 {
-   return( CGBitmapInfoMake( CGBitmapSizeMake( w, h), stride, encoding));
+   return( CGBitmapInfoMake( MulleIntegerSizeMake( w, h), stride, encoding));
 }
 
 static inline struct CGBitmapInfo
    CGBitmapInfoMakeWHRGBABytes( NSInteger w, NSInteger h)
 {
-   return( CGBitmapInfoMake( CGBitmapSizeMake( w, h), 0, CGBitmapEncodingRGBABytes));
+   return( CGBitmapInfoMake( MulleIntegerSizeMake( w, h), 0, CGBitmapEncodingRGBABytes));
 }
 
 
@@ -321,7 +324,7 @@ static inline int  CGBitmapInfoEqualToBitmapInfo( struct CGBitmapInfo a,  struct
 }
 
 
-static inline struct CGBitmapSize   CGBitmapInfoGetSize( struct CGBitmapInfo info)
+static inline struct MulleIntegerSize   CGBitmapInfoGetSize( struct CGBitmapInfo info)
 {
    return( info.size);
 }
@@ -333,7 +336,7 @@ static inline NSInteger   CGBitmapInfoGetStride( struct CGBitmapInfo info)
 }
 
 
-static inline enum CGBitmapEncoding
+static inline CGBitmapEncoding
   CGBitmapInfoGetEncoding( struct CGBitmapInfo info)
 {
    return( info.encoding);
@@ -379,7 +382,7 @@ static inline NSInteger   CGBitmapInfoGetLineByteOffset( struct CGBitmapInfo inf
 
 
 static inline NSInteger
-  CGBitmapInfoGetByteOffset( struct CGBitmapInfo info, struct CGBitmapPoint point)
+  CGBitmapInfoGetByteOffset( struct CGBitmapInfo info, struct MulleIntegerPoint point)
 {
    assert( info.size.width > 0);
    assert( info.size.height > 0);
@@ -418,7 +421,7 @@ static inline void *
 
 // curr is start of image
 static inline void *
-  CGBitmapInfoGetPixelBytes( struct CGBitmapInfo info, struct CGBitmapPoint origin, void *bytes)
+  CGBitmapInfoGetPixelBytes( struct CGBitmapInfo info, struct MulleIntegerPoint origin, void *bytes)
 {
    return( &((uint8_t *) bytes)[ CGBitmapInfoGetLineByteOffset( info, origin.y) +
                                  origin.x * CGBitmapEncodingGetPixelSize( info.encoding)]);
@@ -491,6 +494,7 @@ static inline void *
    return( CGBitmapInfoGetLineBytes( p->info, y, p->bytes));
 }
 
+
 static inline NSInteger
   _CGBitmapGetLineLength( struct CGBitmap *p)
 {
@@ -498,16 +502,15 @@ static inline NSInteger
 }
 
 
-
 // random access lookup
 static inline void *
-  _CGBitmapGetPixelBytes( struct CGBitmap *p, struct CGBitmapPoint point)
+  _CGBitmapGetPixelBytes( struct CGBitmap *p, struct MulleIntegerPoint point)
 {
 
    return( CGBitmapInfoGetPixelBytes( p->info, point, p->bytes));
 }
 
-static inline enum CGBitmapEncoding   _CGBitmapGetEncoding( struct CGBitmap *p)
+static inline CGBitmapEncoding   _CGBitmapGetEncoding( struct CGBitmap *p)
 {
    return( CGBitmapInfoGetEncoding( p->info));
 }

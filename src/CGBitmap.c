@@ -278,8 +278,8 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
    IO_function_t                  srcIO;
    IO_function_t                  dstIO;
    NSUInteger                     length;
-   struct CGBitmapPoint           dstPoint;
-   struct CGBitmapPoint           srcPoint;
+   struct MulleIntegerPoint           dstPoint;
+   struct MulleIntegerPoint           srcPoint;
    double                         srcX, srcY;
    double                         dx, dy;
    float                          rgba[ 4];
@@ -323,7 +323,7 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
    dstIO = IOFunctionForWritingEncoding( dstEncoding);
    srcIO = IOFunctionForReadingEncoding( srcEncoding);
 
-   if( CGBitmapSizeEqualToBitmapSize( dstInfo.size, image.info.size))
+   if( MulleIntegerSizeEqualToIntegerSize( dstInfo.size, image.info.size))
    {
       CGBitmapLineIteratorInit( &dstRover, dstInfo, dstBytes);
       CGBitmapLineIteratorInit( &srcRover, image.info, image.bytes);
