@@ -45,16 +45,12 @@ static void  test( struct CGBitmapInfo dstInfo)
    struct CGBitmap   srcImage;
    struct CGBitmap   dstImage;
 
-   CGBitmapInit( &srcImage,
-                 rgba_pixels,
-                 CGBitmapInfoMakeWHRGBABytes( 2, 2),
-                 NULL);
+   srcImage = CGBitmapMake( rgba_pixels,
+                            CGBitmapInfoMakeWHRGBABytes( 2, 2),
+                            NULL);
 
-   CGBitmapInitWithBitmapConvertedToEncoding( &dstImage,
-                                              dstInfo,
-                                              srcImage,
-                                              NULL);
+   dstImage = CGBitmapConvert( srcImage, dstInfo, NULL);
 
    hexdump_image( &dstImage);
-   CGBitmapDone( &dstImage);
+   CGBitmapDone( dstImage);
 }

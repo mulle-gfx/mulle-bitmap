@@ -61,11 +61,7 @@ int   bmpfile_write_rgba32_header( FILE *fp,
 {
    bmp_fileheader_t   fileheader;
    bmp_infoheader_t   infoheader;
-   int                rval;
-   unsigned char      *image;
-   unsigned int       i;
-   unsigned int       size;
-   unsigned int       written;
+   size_t             written;
 
    bmp_init_fileheader( fileheader, width, height);
    bmp_init_infoheader( infoheader, width, height);
@@ -92,7 +88,6 @@ int   bmpfile_write_rgba32_bitmap( FILE *fp,
    unsigned char   *image;
    unsigned int    i;
    unsigned int    j;
-   unsigned char   pixel[ 4];
    unsigned char   *p;
 
    image     = bitmap;
@@ -152,7 +147,6 @@ int   bmpfile_write_grayscale_bitmap( FILE *fp,
    unsigned char   *image;
    unsigned int    i;
    unsigned int    j;
-   unsigned int    n_padding;
    char            *convert;
    float           mono;
 

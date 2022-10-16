@@ -262,97 +262,127 @@ static inline void
 }
 
 
+enum
+{
+   NoChange       = 0,
+   GeometryChange = 0x1,
+   StrideChange   = 0x2,
+   EncodingChange = 0x4
+};
+
+
 // not "fast", but fairly small. Generally one does not use this routine
 // that's a job OpenGL will do for us. But sometimes it can be convenient
 // to have.
-int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
-                                        struct CGBitmapInfo dstInfo,
-                                        struct CGBitmap image,
-                                        struct mulle_allocator *allocator)
+struct CGBitmap    CGBitmapConvert( struct CGBitmap srcImage,
+                                    struct CGBitmapInfo dstInfo,
+                                    struct mulle_allocator *allocator)
 {
+   struct CGBitmap                dstImage;
    enum CGBitmapEncoding          srcEncoding;
    enum CGBitmapEncoding          dstEncoding;
    void                           *dstBytes;
+   struct CGBitmapInfo            srcInfo;
    struct CGBitmapLineIterator    dstRover;
    struct CGBitmapLineIterator    srcRover;
    IO_function_t                  srcIO;
    IO_function_t                  dstIO;
-   NSUInteger                     length;
-   struct MulleIntegerPoint           dstPoint;
-   struct MulleIntegerPoint           srcPoint;
+   struct MulleIntegerPoint       dstPoint;
+   struct MulleIntegerPoint       srcPoint;
    double                         srcX, srcY;
    double                         dx, dy;
    float                          rgba[ 4];
+   size_t                         length;
    void                           *p;
    void                           *q;
    int                            needsFlip;
+   NSInteger                      y;
+   int                            change;
 
-   if( ! dstImage)
-      return( -1);
+   srcInfo = CGBitmapGetBitmapInfo( srcImage);
 
-   memset( dstImage, 0, sizeof( *dstImage));
-
-   if( ! image.bytes)
-      return( -1);
-
-   if( CGBitmapInfoEqualToBitmapInfo( image.info, dstInfo))
-   {
-      // dstImage should be usable but not free bytes of image
-      dstImage->bytes = image.bytes;
-      dstImage->info  = image.info;
-      return( 0);
-   }
-
-   if( image.info.size.width < 1 || image.info.size.height < 1)
-      return( -2);
+   if( srcInfo.size.width < 1 || srcInfo.size.height < 1)
+      return( CGBitmapNull);
    if( dstInfo.size.width < 1 || dstInfo.size.height < 1)
-      return( -2);
+      return( CGBitmapNull);
 
-   srcEncoding = CGBitmapInfoGetEncoding( image.info);
+   srcEncoding = CGBitmapInfoGetEncoding( srcInfo);
    dstEncoding = CGBitmapInfoGetEncoding( dstInfo);
 
+   change = NoChange;
+   if( CGBitmapInfoGetEncoding( srcInfo) != CGBitmapInfoGetEncoding( dstInfo))
+      change |= EncodingChange;
+      // just a geometry change ?
+   if( ! MulleIntegerSizeEqualToIntegerSize( srcInfo.size, dstInfo.size))
+      change |= GeometryChange;
+   if( srcInfo.stride != dstInfo.stride)
+      change |= StrideChange;
+      // just a stride change
+
    allocator   = allocator ? allocator : &mulle_default_allocator;
-   dstBytes    = mulle_allocator_malloc( allocator, CGBitmapInfoGetAllocationSize( dstInfo));
+   length      = CGBitmapInfoGetAllocationSize( dstInfo);
+   dstBytes    = mulle_allocator_malloc( allocator, length);
+   dstImage    = CGBitmapMake( dstBytes, dstInfo, allocator);
+   dstIO       = IOFunctionForWritingEncoding( dstEncoding);
+   srcIO       = IOFunctionForReadingEncoding( srcEncoding);
 
-   CGBitmapInit( dstImage, dstBytes, dstInfo, allocator);
 
-   //
-   // the conversion is pretty lame: we convert to RGBA float and then
-   // convert to what we want, if the encoding differs.
-   //
-   dstIO = IOFunctionForWritingEncoding( dstEncoding);
-   srcIO = IOFunctionForReadingEncoding( srcEncoding);
-
-   if( MulleIntegerSizeEqualToIntegerSize( dstInfo.size, image.info.size))
+   switch( change)
    {
-      CGBitmapLineIteratorInit( &dstRover, dstInfo, dstBytes);
-      CGBitmapLineIteratorInit( &srcRover, image.info, image.bytes);
+   case NoChange     : 
+      memcpy( dstBytes, srcImage.bytes, length);
+      return( dstImage);
 
+   case StrideChange : // just reorganize
+      length = CGBitmapInfoGetLineLength( dstInfo);
+      for( y = 0; y < dstInfo.size.height; y++)
+      {
+         memcpy( CGBitmapGetLineBytes( dstImage, y),
+                 CGBitmapGetLineBytes( srcImage, y),
+                 length);
+      }
+      return( dstImage);
+
+   case EncodingChange                : 
+   case StrideChange | EncodingChange : // just reorganize
       //
       // the conversion is pretty lame: we convert to RGBA float and then
       // convert to what we want, if the encoding differs.
       //
-      if( CGBitmapEncodingByRemovingFlipping( srcEncoding) == 
-          CGBitmapEncodingByRemovingFlipping( dstEncoding))  // can just memcpy from top to bottom
+      if( MulleIntegerSizeEqualToIntegerSize( dstInfo.size, srcImage.info.size))
       {
+         CGBitmapLineIteratorInit( &dstRover, dstInfo, dstBytes);
+         CGBitmapLineIteratorInit( &srcRover, srcImage.info, srcImage.bytes);
+
+         //
+         // the conversion is pretty lame: we convert to RGBA float and then
+         // convert to what we want, if the encoding differs.
+         //
+         if( CGBitmapEncodingByRemovingFlipping( srcEncoding) == 
+             CGBitmapEncodingByRemovingFlipping( dstEncoding))  // can just memcpy from top to bottom
+         {
+            while( CGBitmapLineIteratorHasLines( &dstRover))
+               CGBitmapLineIteratorMemcpyLineIterator( &dstRover, &srcRover);
+            return( dstImage);
+         }
+
          while( CGBitmapLineIteratorHasLines( &dstRover))
-            CGBitmapLineIteratorMemcpyLineIterator( &dstRover, &srcRover);
-         return( 1);
+            CGBitmapLineIteratorIOCopyLineIterator( &dstRover, dstIO,
+                                                    &srcRover, srcIO);
+         return( dstImage);
       }
 
-      while( CGBitmapLineIteratorHasLines( &dstRover))
-         CGBitmapLineIteratorIOCopyLineIterator( &dstRover, dstIO,
-                                                 &srcRover, srcIO);
-      return( 1);
+      default : ; // fall thru
    }
+
 
    // we hafta scale. So the first shot is we just do a retarded sampling
    // of the nearest pixel. Would be nice to use OpenGL with a shader for this
    // but at this level we don't have it. Could do better, but won't for now
    // and the GPU should be used for this anyway
 
-   dx = (double) image.info.size.width / dstInfo.size.width;
-   dy = (double) image.info.size.height / dstInfo.size.height;
+   dx = (double) srcInfo.size.width / dstInfo.size.width;
+   dy = (double) srcInfo.size.height / dstInfo.size.height;
 
    // assume double is good enough to avoid precision errors here
    srcY = 0.0;
@@ -361,7 +391,7 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
    if( needsFlip)
    {
       dy   = - dy;
-      srcY = (double) (image.info.size.height - 1);
+      srcY = (double) (srcImage.info.size.height - 1);
    }
    
    for( dstPoint.y = 0; dstPoint.y < dstInfo.size.height; dstPoint.y++)
@@ -369,22 +399,23 @@ int   CGBitmapInitWithBitmapConversion( struct CGBitmap *dstImage,
       srcX         = 0.0;
       srcPoint.y   = (NSInteger) srcY;
       srcY        += dy;
-      assert( srcPoint.y < image.info.size.height);
-      q            = _CGBitmapGetLineBytes( dstImage, dstPoint.y);
+      assert( srcPoint.y < srcImage.info.size.height);
+      q            = CGBitmapGetLineBytes( dstImage, dstPoint.y);
  
       for( dstPoint.x = 0; dstPoint.x < dstInfo.size.width; dstPoint.x++)
       {
          srcPoint.x = (NSInteger) srcX;
          srcX      += dx;
-         assert( srcPoint.x < image.info.size.width);
+         assert( srcPoint.x < srcImage.info.size.width);
  
          // TODO: could use a multi-pixel sampler to get a nicer
          //       interpolated color
-         p = _CGBitmapGetPixelBytes( &image, srcPoint);
+         p = CGBitmapGetPixelBytes( srcImage, srcPoint);
          (*srcIO)( p, rgba);
          q = (*dstIO)( q, rgba);
       }
    }
-   return( 1);
+
+   return( dstImage);
 }
 

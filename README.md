@@ -2,10 +2,11 @@
 
 #### 👾 mulle-bitmap describes and handles... bitmaps
 
-Bitmaps use integer coordinates instead of floats like mulle-geometry. The
-datatypes are fairly similiar though. The library can do a limited amount of
-bitmap format conversions, which are very inefficent. They are intended as
-fallback code.
+Bitmaps use integer values. That's in contrast to [mulle-geometry](//github.com/MulleUI/mulle-geometry), which uses
+floating point values.
+The datatypes of both libraries are fairly similiar though. mulle-bitmap can
+perform a limited amount of bitmap format conversions. These conversions are
+very inefficent though and only intended as fallback code.
 
 mulle-bitmap also contains a small BMP file format writer. For more file
 formats use [MulleUIImage](//github.com/MulleUI/MulleUIImage).
@@ -14,6 +15,41 @@ The `struct CGBitmap` can be used to maintain an uncompressed bitmap. It
 references the bitmap data and contains the information about the bitmap
 organization: width, height, pixel encoding and stride.
 
+| Datatype                   | Description                                        |
+|----------------------------|----------------------------------------------------|
+| `struct MulleIntegerPoint` | `.x` and `.y` in integer                           |
+| `struct MulleIntegerSize`  | `.width` and `.height` in integer                  |
+| `struct MulleIntegerRect`  | combines point `.origin` and size as `.size `      |
+| `CGBitmapEncoding`         | an enumeration of various bitmap encodings         |
+| `struct CGBitmapInfo`      | description of a bitmap except for the actual data |
+| `struct CGBitmap`          | representation of an actual bitmap in memory       |
+
+
+## Example
+
+``` c
+void  convertFromRGBAByteComponents( struct CGBitmapInfo dstInfo,
+                                     unsigned char *rgba_pixels,
+                                     unsigned int w,
+                                     unsigned int h)
+{
+   struct CGBitmap   srcImage;
+   struct CGBitmap   dstImage;
+
+   CGBitmapInit( &srcImage,
+                 rgba_pixels,
+                 CGBitmapInfoMakeWHRGBABytes( w, h),
+                 NULL);
+
+   CGBitmapInitWithBitmapConvertedToEncoding( &dstImage,
+                                              dstInfo,
+                                              srcImage,
+                                              NULL);
+
+   ...
+   CGBitmapDone( &dstImage);
+}
+```
 
 ### You are here
 
