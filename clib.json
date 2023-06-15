@@ -1,0 +1,23 @@
+{
+   "name" : "mulle-bitmap",
+   "version" : "0.0.1",
+   "description" : "mulle-bitmap describes and handles... bitmaps",
+   "keywords" : [],
+   "license" : "UNLICENSED",
+   "repo" : "MulleUI/mulle-bitmap",
+   "src" : [
+      "src/bmp-writer.c",
+      "src/bmp-writer.h",
+      "src/CGBitmap.c",
+      "src/CGBitmap.h",
+      "src/include-private.h",
+      "src/include.h",
+      "src/mulle-bitmap.h",
+      "src/reflect/_mulle-bitmap-include-private.h",
+      "src/reflect/_mulle-bitmap-include.h",
+      "src/reflect/_mulle-bitmap-provide.h"
+   ],
+   "dependencies" : {
+      "mulle-core/mulle-core": "*"
+   }
+}

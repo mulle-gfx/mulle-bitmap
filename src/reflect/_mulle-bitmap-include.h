@@ -15,15 +15,15 @@
 #define _mulle_bitmap_include_h__
 
 // You can tweak the following #include with these commands.
-// (Use 02F5B6AB-9F76-463E-A452-E5088DBA84A4 instead of mulle-allocator if there are duplicate entries)
-//    remove #include:: `mulle-sde dependency mark mulle-allocator no-header`
-//    rename:              `mulle-sde dependency|library set mulle-allocator include whatever.h`
-//    reorder:             `mulle-sde dependency move mulle-allocator <up|down>`
-//    toggle #include:    `mulle-sde dependency mark mulle-allocator [no-]import`
-//    toggle public:       `mulle-sde dependency mark mulle-allocator [no-]public`
-//    toggle optional:     `mulle-sde dependency mark mulle-allocator [no-]require`
-//    remove for platform: `mulle-sde dependency mark mulle-allocator no-platform-<uname>`
+// (Use 8087826D-4DE6-4498-9769-5D22475AB0BA instead of mulle-core if there are duplicate entries)
+//    remove #include:: `mulle-sde dependency mark mulle-core no-header`
+//    rename:              `mulle-sde dependency|library set mulle-core include whatever.h`
+//    reorder:             `mulle-sde dependency move mulle-core <up|down>`
+//    toggle #include:    `mulle-sde dependency mark mulle-core [no-]import`
+//    toggle public:       `mulle-sde dependency mark mulle-core [no-]public`
+//    toggle optional:     `mulle-sde dependency mark mulle-core [no-]require`
+//    remove for platform: `mulle-sde dependency mark mulle-core no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
-#include <mulle-allocator/mulle-allocator.h>   // mulle-allocator
+#include <mulle-core/mulle-core.h>   // mulle-core
 
 #endif

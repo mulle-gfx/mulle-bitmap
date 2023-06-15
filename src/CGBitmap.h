@@ -106,9 +106,9 @@ struct MulleIntegerRect
 
 
 static inline struct MulleIntegerRect    MulleIntegerRectMake( NSInteger x,
-                                                         NSInteger y,
-                                                         NSInteger w,
-                                                         NSInteger h)
+                                                               NSInteger y,
+                                                               NSInteger w,
+                                                               NSInteger h)
 {
    return( (struct MulleIntegerRect){ .origin.x = x,
                                       .origin.y = y,

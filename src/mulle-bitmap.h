@@ -8,7 +8,7 @@
 
 #include "include.h"
 
-#define MULLE_BITMAP_VERSION   ((0 << 20) | (0 << 8) | 1)
+#define MULLE__BITMAP_VERSION   ((0 << 20) | (0 << 8) | 1)
 
 #include "_mulle-bitmap-provide.h"
 

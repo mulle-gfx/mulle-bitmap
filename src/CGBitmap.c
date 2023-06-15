@@ -158,6 +158,7 @@ static IO_function_t  IOFunctionForReadingEncoding( enum CGBitmapEncoding encodi
    case CGBitmapEncodingRGBFloats             :
    case CGBitmapEncodingFlipYRGBFloats        : return( RGBFloatsRead);
    }
+   return( 0);
 }
 
 
@@ -178,6 +179,7 @@ static IO_function_t  IOFunctionForWritingEncoding( enum CGBitmapEncoding encodi
    case CGBitmapEncodingRGBFloats             :
    case CGBitmapEncodingFlipYRGBFloats        : return( RGBFloatsWrite);
    }
+   return( 0);
 }
 
 

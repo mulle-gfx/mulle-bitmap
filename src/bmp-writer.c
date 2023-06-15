@@ -147,20 +147,16 @@ int   bmpfile_write_grayscale_bitmap( FILE *fp,
    unsigned char   *image;
    unsigned int    i;
    unsigned int    j;
-   char            *convert;
    float           mono;
 
-   convert = malloc( width * BMP_BYTESPERPIXEL);
-   if( ! convert)
-      return( -1);
-
-   image     = bitmap;
-   written   = 0;
+   image    = bitmap;
+   written  = 0;
+   expected = height * width * 4;
    for( i = 0; i < height; i++)
    {
       for( j = 0; j < width; j++)
       {
-         mono = *image++ / 255.0f;
+         mono     = *image++ / 255.0f;
          written += putc_unlocked( (unsigned char) (0.0721f * mono * 0xFF), fp) != EOF;  // blue
          written += putc_unlocked( (unsigned char) (0.7154f * mono * 0xFF), fp) != EOF;  // green
          written += putc_unlocked( (unsigned char) (0.2125f * mono * 0xFF), fp) != EOF;  // red
