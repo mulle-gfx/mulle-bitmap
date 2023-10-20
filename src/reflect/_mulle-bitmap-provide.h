@@ -9,5 +9,12 @@
  *
  *      mulle-sde environment set MULLE_MATCH_TO_C_RUN DISABLE
  */
+#ifndef mulle_bitmap_provide_h__
+#define mulle_bitmap_provide_h__
+
+
 #include "CGBitmap.h"
 #include "bmp-writer.h"
+
+
+#endif
