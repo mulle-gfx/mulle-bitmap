@@ -25,6 +25,19 @@ typedef intptr_t    NSInteger;
 #endif
 
 
+// not defined by MulleObjC...
+static inline NSInteger   NSIntegerMaximum( NSInteger x, NSInteger y)
+{
+   return( x > y ? x : y);
+}
+
+
+static inline NSInteger   NSIntegerMinimum( NSInteger x, NSInteger y)
+{
+   return( x < y ? x : y);
+}
+
+
 //
 // these definitions are for "framebuffer" bitmaps
 // for algorithms its often easier to have point and width as signed
@@ -83,7 +96,7 @@ static inline struct MulleIntegerSize    MulleIntegerSizeMake(NSInteger w, NSInt
 
 
 static inline int   MulleIntegerSizeEqualToIntegerSize( struct MulleIntegerSize a,
-                                                     struct MulleIntegerSize b)
+                                                        struct MulleIntegerSize b)
 {
     return( a.width == b.width && a.height == b.height);
 }
@@ -114,11 +127,20 @@ static inline struct MulleIntegerRect    MulleIntegerRectMake( NSInteger x,
                                       .origin.y = y,
                                       .size.width = w,
                                       .size.height = h
-                                 });
+                                    });
 }
 
 
 #define MulleIntegerRectZero   MulleIntegerRectMake( 0, 0, 0, 0)
+#define MulleIntegerRectNull   MulleIntegerRectMake( NSIntegerMin, NSIntegerMin, 0, 0)
+
+
+// defined as we go along
+struct MulleIntegerRect   MulleIntegerRectIntersection( struct MulleIntegerRect r1,
+                                                        struct MulleIntegerRect r2);
+
+struct MulleIntegerRect MulleIntegerRectUnion( struct MulleIntegerRect r1,
+                                               struct MulleIntegerRect r2);
 
 
 // MulleCG can only draw CGBitmapEncodingRGBABytes and
@@ -335,8 +357,8 @@ static inline struct CGBitmapInfo
                      NSInteger stride,
                      CGBitmapEncoding encoding)
 {
-   assert( size.width >= 0);  // 0 is OK, but negative is not
-   assert( size.height >= 0); // 0 is OK, but negative is not
+   if( size.width <= 0 || size.height <= 0)
+      return( CGBitmapInfoNull);
 
    return( (struct CGBitmapInfo){ .size = size,
                                   .stride = stride
@@ -447,6 +469,7 @@ static inline void *
    return( &((uint8_t *) curr)[ - (NSInteger) info.stride]);
 }
 
+
 // curr is start of line, not end of line, for sequential stepping
 static inline void *
   CGBitmapInfoGetNextLineBytes( struct CGBitmapInfo info, void *curr)
@@ -454,13 +477,13 @@ static inline void *
    return( &((uint8_t *) curr)[ info.stride]);
 }
 
+
 // curr is start of image
 static inline void *
   CGBitmapInfoGetLineBytes( struct CGBitmapInfo info, NSInteger y, void *bytes)
 {
    return( &((uint8_t *) bytes)[ CGBitmapInfoGetLineByteOffset( info, y)]);
 }
-
 
 
 // curr is start of image
@@ -488,10 +511,23 @@ struct CGBitmap
 }
 
 
+
+#define CGBitmapNull              \
+((struct CGBitmap) {              \
+   .bytes     = 0,                \
+   .info      = CGBitmapInfoNull, \
+   .allocator = 0                 \
+})
+
+
+
 static inline struct CGBitmap   CGBitmapMake( void *bytes,
                                               struct CGBitmapInfo info,
                                               struct mulle_allocator *allocator)
 { 
+   if( ! bytes)
+      return( CGBitmapNull);
+
    assert( info.size.width >= 0);
    assert( info.size.height >= 0);
 
@@ -499,7 +535,13 @@ static inline struct CGBitmap   CGBitmapMake( void *bytes,
       .bytes     = bytes,
       .info      = info,
       .allocator = allocator
-   }); 
+   });
+}
+
+
+static inline int   CGBitmapIsNull( struct CGBitmap bitmap)
+{
+   return( bitmap.bytes == NULL);
 }
 
 
@@ -573,15 +615,13 @@ static inline void *
 }
 
 
-
-static inline NSInteger
-  _CGBitmapGetLineLength( struct CGBitmap *p)
+static inline NSInteger   _CGBitmapGetLineLength( struct CGBitmap *p)
 {
    return( CGBitmapInfoGetLineLength( p->info));
 }
 
-static inline NSInteger
-  CGBitmapGetLineLength( struct CGBitmap bitmap)
+
+static inline NSInteger   CGBitmapGetLineLength( struct CGBitmap bitmap)
 {
    return( CGBitmapInfoGetLineLength( bitmap.info));
 }
@@ -609,6 +649,7 @@ static inline CGBitmapEncoding   _CGBitmapGetEncoding( struct CGBitmap *p)
    return( CGBitmapInfoGetEncoding( p->info));
 }
 
+
 static inline CGBitmapEncoding   CGBitmapGetEncoding( struct CGBitmap bitmap)
 {
    return( CGBitmapInfoGetEncoding( bitmap.info));
@@ -620,12 +661,21 @@ static inline struct CGBitmapInfo   CGBitmapGetBitmapInfo( struct CGBitmap bitma
    return( bitmap.info);
 }
 
+
 static inline struct mulle_allocator  *CGBitmapGetAllocator( struct CGBitmap bitmap)
 {
    return( bitmap.allocator);
 }
 
-static inline int   CGBitmapNeedsConversion( struct CGBitmap bitmap, struct CGBitmapInfo info)
+
+static inline NSInteger  CGBitmapGetStride( struct CGBitmap bitmap)
+{
+   return( CGBitmapInfoGetStride( bitmap.info));
+}
+
+
+static inline int
+   CGBitmapNeedsConversion( struct CGBitmap bitmap, struct CGBitmapInfo info)
 {
    return( ! CGBitmapInfoEqualToBitmapInfo( bitmap.info, info));
 }
@@ -653,22 +703,6 @@ static inline struct CGBitmap   CGBitmapCopy( struct CGBitmap image,
    dstImage = CGBitmapConvert( image, image.info, allocator);
    return( dstImage);   
 }
-
-
-
-#define CGBitmapNull              \
-((struct CGBitmap) {              \
-   .bytes     = 0,                \
-   .info      = CGBitmapInfoNull, \
-   .allocator = 0                 \
-})
-
-
-static inline int   CGBitmapIsNull( struct CGBitmap bitmap)
-{
-   return( bitmap.bytes == NULL);
-}
-
 
 
 #endif

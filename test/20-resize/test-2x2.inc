@@ -23,7 +23,7 @@ static void   hexdump_image( struct CGBitmap *image)
    mulle_flushablebuffer_init( &flushable_buffer,
                                storage,
                                sizeof( storage),
-                               (mulle_flushablebuffer_flusher_t) fwrite,
+                               (mulle_flushablebuffer_flusher_t *) fwrite,
                                stdout);
    counter = 0;
    buffer  = mulle_flushablebuffer_as_buffer( &flushable_buffer);

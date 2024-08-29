@@ -29,10 +29,16 @@ include( IDESupport OPTIONAL)
 
 ### Library
 
+
 if( HEADER_PHASE)
+   list( REMOVE_ITEM INSTALL_PUBLIC_HEADERS "src/stb_image.h")
+   list( REMOVE_ITEM INSTALL_PUBLIC_HEADERS "src/stb_image_resize2.h")
+   install( FILES "src/stb_image.h"          DESTINATION "include")
+   install( FILES "src/stb_image_resize2.h"  DESTINATION "include")
    install( FILES ${INSTALL_PUBLIC_HEADERS}  DESTINATION "include/${PROJECT_NAME}")
    install( FILES ${INSTALL_PRIVATE_HEADERS} DESTINATION "include/${PROJECT_NAME}")
-   install( FILES ${INSTALL_CMAKE_INCLUDES}          DESTINATION "include/${PROJECT_NAME}/cmake")
+   install( FILES ${INSTALL_CMAKE_INCLUDES}  DESTINATION "include/${PROJECT_NAME}/cmake")
+
 
    # short cut out
    if( NOT COMPILE_PHASE AND NOT LINK_PHASE)

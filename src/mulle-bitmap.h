@@ -10,7 +10,12 @@
 
 #define MULLE__BITMAP_VERSION   ((0 << 20) | (0 << 8) | 1)
 
-#include "_mulle-bitmap-provide.h"
+// hand coded, because stb_image.h is differently placed
+#include "CGBitmap.h"
+#include "bmp-writer.h"
+#include <stb_image.h>
+
+// #include "_mulle-bitmap-provide.h"
 
 #ifdef __has_include
 # if __has_include( "_mulle-layout-versioncheck.h")

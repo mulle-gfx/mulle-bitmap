@@ -34,7 +34,6 @@ src/include-private.h
 #
 set( PUBLIC_GENERATED_HEADERS
 src/reflect/_mulle-bitmap-include.h
-src/reflect/_mulle-bitmap-provide.h
 )
 
 #
@@ -51,5 +50,7 @@ set( PUBLIC_HEADERS
 src/CGBitmap.h
 src/bmp-writer.h
 src/mulle-bitmap.h
+src/stb_image.h
+src/stb_image_resize2.h
 )
 

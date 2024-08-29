@@ -1,2 +1,1 @@
-mulle-testallocator;${MULLE__TESTALLOCATOR_NODETYPE:-tar};no-import,no-singlephase;7C023CD9-B993-4D53-9A38-9072D01FAC40;${MULLE__TESTALLOCATOR_URL:-https://github.com/mulle-core/mulle-testallocator/archive/${MULLE_TAG}.tar.gz};${MULLE__TESTALLOCATOR_BRANCH};${MULLE__TESTALLOCATOR_TAG:-latest};;
-mulle-bitmap;${MULLE__BITMAP_NODETYPE:-tar};;68096E3F-9D5A-4D51-B3B4-7C323B33AE34;${MULLE__BITMAP_URL:-https://github.com/nat/mulle-bitmap/archive/${MULLE_TAG}.tar.gz};${MULLE__BITMAP_BRANCH};${MULLE__BITMAP_TAG:-latest};;
+mulle-bitmap;${MULLE__BITMAP_NODETYPE:-tar};;7D3AA578-2ECA-41B4-8A42-6A5419D1D188;${MULLE__BITMAP_URL:-https://github.com/nat/mulle-bitmap/archive/${MULLE_TAG}.tar.gz};${MULLE__BITMAP_BRANCH};${MULLE__BITMAP_TAG:-latest};;

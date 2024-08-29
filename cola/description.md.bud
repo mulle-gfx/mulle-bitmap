@@ -1,10 +1,5 @@
-
-# mulle-bitmap
-
-#### 👾 mulle-bitmap describes and handles... bitmaps
-
-Bitmaps use integer values. That's in contrast to [mulle-geometry](//github.com/MulleUI/mulle-geometry), which uses
-floating point values.
+Bitmaps use integer values. That's in contrast to [mulle-geometry](//github.com/MulleUI/mulle-geometry),
+which uses floating point values.
 The datatypes of both libraries are fairly similiar though. mulle-bitmap can
 perform a limited amount of bitmap format conversions. These conversions are
 very inefficent though and only intended as fallback code.
@@ -25,4 +20,9 @@ organization: width, height, pixel encoding and stride.
 | `struct CGBitmapInfo`      | description of a bitmap except for the actual data |
 | `struct CGBitmap`          | representation of an actual bitmap in memory       |
 
+bitmap resizing courtesy of stb_image_resize2.h.
 
+This library also includes stb_image.h but doesn't use it (yet). It's here
+to be shared with nanovg and UIImage.h.
+
+MEMO: not sure if CGBitmap should be expanded to use stb_image.
