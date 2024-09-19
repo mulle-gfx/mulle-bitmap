@@ -5,7 +5,7 @@ int   main( int argc, char *argv[])
 {
    struct CGBitmapInfo           dstImageInfo;
 
-   dstImageInfo = CGBitmapInfoMake( MulleIntegerSizeMake( 2, 2), 0, CGBitmapEncodingFlipYRGBABytes);
+   dstImageInfo = CGBitmapInfoMake( CGPixelSizeMake( 2, 2), 0, CGBitmapEncodingFlipYRGBABytes);
    test( dstImageInfo);
 
    return( 0);

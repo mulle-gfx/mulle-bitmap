@@ -75,6 +75,6 @@ if( NOT MULLE__CORE_LIBRARY)
       endforeach()
    else()
       # Disable with: `mulle-sourcetree mark mulle-core no-require-link`
-      message( FATAL_ERROR "MULLE__CORE_LIBRARY was not found")
+      message( SEND_ERROR "MULLE__CORE_LIBRARY was not found")
    endif()
 endif()

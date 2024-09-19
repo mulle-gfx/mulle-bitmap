@@ -38,79 +38,101 @@ static inline NSInteger   NSIntegerMinimum( NSInteger x, NSInteger y)
 }
 
 
+
 //
 // these definitions are for "framebuffer" bitmaps
 // for algorithms its often easier to have point and width as signed
 // so for example for a small width (w = 1) something like i <  w - 2
-// doesn't suddenly overflow
+// doesn't suddenly overflow.
 //
-
+// Actually CGBitmap is probably more accurately called CGPixelmap, but
+// pixelmap or pixmap never really caught on as lingo. We want to stay
+// integer based for the most part when dealing with bitmaps, so CGPoint
+// isn't really ideal. (MEMO: could rethink this though, javascript does
+// everything in floating point AFAIK)
+//
+// Used to name the integer point `struct CGPixelPoint`, but I never
+// liked it. Other considerations:
+//
+// IntPoint          // lacks prefix
+// IntegerPoint      // lacks prefix
+// CGIPoint          // too close to CGPoint
+// CGIntPoint        // not really an int
+// CGIntegerPoint    // longish
+// BMPoint           // weird prefix
+// IBPoint           // interface builder association
+// BitmapPoint       // lacks prefix
+// CGBitmapPoint     //
+// CGPixelPoint      // personal preference...
+// CGGridPoint       //
+// PixelPoint        //
+// GFXPoint          // hard to use GFX prefix consistently
 
 // This is pixel position, not byte offset
-struct MulleIntegerPoint
+typedef struct CGPixelPoint
 {
    NSInteger   x;
    NSInteger   y;
-};
+} CGPixelPoint;
 
-#define MulleIntegerPointData( i_x, i_y) \
-(struct MulleIntegerPoint) {             \
+#define CGPixelPointData( i_x, i_y) \
+(struct CGPixelPoint) {             \
    .x = i_x,                             \
    .y = i_y                              \
 }
 
-static inline struct MulleIntegerPoint    MulleIntegerPointMake( NSInteger x, NSInteger y)
+static inline struct CGPixelPoint    CGPixelPointMake( NSInteger x, NSInteger y)
 {
-   return( (struct MulleIntegerPoint){ .x = x, .y = y });
+   return( (struct CGPixelPoint){ .x = x, .y = y });
 }
 
-#define MulleIntegerPointZero   MulleIntegerPointMake( 0, 0)
+#define CGPixelPointZero   CGPixelPointMake( 0, 0)
 
 
 //
 // these are pixel values, not bytes. To get to the size of a line
 // multiply width with sizeof( pixel)
 //
-struct MulleIntegerSize
+typedef struct CGPixelSize
 {
    NSInteger   width;
    NSInteger   height;
-};
+} CGPixelSize;
 
-#define MulleIntegerSizeData( i_w, i_h) \
-(struct MulleIntegerSize) {             \
+#define CGPixelSizeData( i_w, i_h) \
+(struct CGPixelSize) {             \
    .width  = i_w,                       \
    .height = i_h                        \
 }
 
 
-static inline struct MulleIntegerSize    MulleIntegerSizeMake(NSInteger w, NSInteger h)
+static inline struct CGPixelSize    CGPixelSizeMake(NSInteger w, NSInteger h)
 {
    assert( w >= 0);
    assert( h >= 0);
 
-   return( (struct MulleIntegerSize){ .width = w, .height = h });
+   return( (struct CGPixelSize){ .width = w, .height = h });
 }
 
-#define MulleIntegerSizeZero  MulleIntegerSizeMake( 0, 0)
+#define CGPixelSizeZero  CGPixelSizeMake( 0, 0)
 
 
-static inline int   MulleIntegerSizeEqualToIntegerSize( struct MulleIntegerSize a,
-                                                        struct MulleIntegerSize b)
+static inline int   CGPixelSizeEqualToIntegerSize( struct CGPixelSize a,
+                                                        struct CGPixelSize b)
 {
     return( a.width == b.width && a.height == b.height);
 }
 
 
-struct MulleIntegerRect
+typedef struct CGPixelRect
 {
-   struct MulleIntegerPoint   origin;
-   struct MulleIntegerSize    size;
-};
+   struct CGPixelPoint   origin;
+   struct CGPixelSize    size;
+} CGPixelRect;
 
 
-#define MulleIntegerRectData( i_x, i_y, i_w, i_h) \
-(struct MulleIntegerRect) {                       \
+#define CGPixelRectData( i_x, i_y, i_w, i_h) \
+(struct CGPixelRect) {                       \
    .origin.x    = i_x,                            \
    .origin.y    = i_y,                            \
    .size.width  = i_w,                            \
@@ -118,12 +140,12 @@ struct MulleIntegerRect
 }
 
 
-static inline struct MulleIntegerRect    MulleIntegerRectMake( NSInteger x,
+static inline struct CGPixelRect    CGPixelRectMake( NSInteger x,
                                                                NSInteger y,
                                                                NSInteger w,
                                                                NSInteger h)
 {
-   return( (struct MulleIntegerRect){ .origin.x = x,
+   return( (struct CGPixelRect){ .origin.x = x,
                                       .origin.y = y,
                                       .size.width = w,
                                       .size.height = h
@@ -131,16 +153,16 @@ static inline struct MulleIntegerRect    MulleIntegerRectMake( NSInteger x,
 }
 
 
-#define MulleIntegerRectZero   MulleIntegerRectMake( 0, 0, 0, 0)
-#define MulleIntegerRectNull   MulleIntegerRectMake( NSIntegerMin, NSIntegerMin, 0, 0)
+#define CGPixelRectZero   CGPixelRectMake( 0, 0, 0, 0)
+#define CGPixelRectNull   CGPixelRectMake( NSIntegerMin, NSIntegerMin, 0, 0)
 
 
 // defined as we go along
-struct MulleIntegerRect   MulleIntegerRectIntersection( struct MulleIntegerRect r1,
-                                                        struct MulleIntegerRect r2);
+struct CGPixelRect   CGPixelRectIntersection( struct CGPixelRect r1,
+                                                        struct CGPixelRect r2);
 
-struct MulleIntegerRect MulleIntegerRectUnion( struct MulleIntegerRect r1,
-                                               struct MulleIntegerRect r2);
+struct CGPixelRect CGPixelRectUnion( struct CGPixelRect r1,
+                                               struct CGPixelRect r2);
 
 
 // MulleCG can only draw CGBitmapEncodingRGBABytes and
@@ -310,10 +332,12 @@ static inline int   CGBitmapEncodingIsMonochrome( CGBitmapEncoding e)
 }
 
 
+
+
 // this is a a mulle addition
 struct CGBitmapInfo
 {
-   struct MulleIntegerSize    size;
+   struct CGPixelSize    size;
    NSInteger                  stride;
    CGBitmapEncoding           encoding;
 };
@@ -353,7 +377,7 @@ struct CGBitmapInfo
 
 
 static inline struct CGBitmapInfo
-   CGBitmapInfoMake( struct MulleIntegerSize size,
+   CGBitmapInfoMake( struct CGPixelSize size,
                      NSInteger stride,
                      CGBitmapEncoding encoding)
 {
@@ -374,13 +398,13 @@ static inline struct CGBitmapInfo
                        NSInteger stride,
                        CGBitmapEncoding encoding)
 {
-   return( CGBitmapInfoMake( MulleIntegerSizeMake( w, h), stride, encoding));
+   return( CGBitmapInfoMake( CGPixelSizeMake( w, h), stride, encoding));
 }
 
 static inline struct CGBitmapInfo
    CGBitmapInfoMakeWHRGBABytes( NSInteger w, NSInteger h)
 {
-   return( CGBitmapInfoMake( MulleIntegerSizeMake( w, h), 0, CGBitmapEncodingRGBABytes));
+   return( CGBitmapInfoMake( CGPixelSizeMake( w, h), 0, CGBitmapEncodingRGBABytes));
 }
 
 
@@ -390,7 +414,7 @@ static inline int  CGBitmapInfoEqualToBitmapInfo( struct CGBitmapInfo a,  struct
 }
 
 
-static inline struct MulleIntegerSize   CGBitmapInfoGetSize( struct CGBitmapInfo info)
+static inline struct CGPixelSize   CGBitmapInfoGetSize( struct CGBitmapInfo info)
 {
    return( info.size);
 }
@@ -408,6 +432,9 @@ static inline CGBitmapEncoding
    return( info.encoding);
 }
 
+
+char   *CGBitmapEncodingUTF8String( CGBitmapEncoding encoding);
+
 //
 // MEMO:
 // If the GL version does not support non-power-of-two sizes, this value must
@@ -417,7 +444,7 @@ static inline CGBitmapEncoding
 // or if the implementation exports the GL_ARB_texture_non_power_of_two
 // extension.
 // We don't do anything here though.
-static inline NSUInteger   CGBitmapInfoGetAllocationSize( struct CGBitmapInfo info)
+static inline NSUInteger   CGBitmapInfoGetAllocationLength( struct CGBitmapInfo info)
 {
    NSInteger   size;
 
@@ -448,7 +475,7 @@ static inline NSInteger   CGBitmapInfoGetLineByteOffset( struct CGBitmapInfo inf
 
 
 static inline NSInteger
-  CGBitmapInfoGetByteOffset( struct CGBitmapInfo info, struct MulleIntegerPoint point)
+  CGBitmapInfoGetByteOffset( struct CGBitmapInfo info, struct CGPixelPoint point)
 {
    assert( info.size.width > 0);
    assert( info.size.height > 0);
@@ -488,7 +515,7 @@ static inline void *
 
 // curr is start of image
 static inline void *
-  CGBitmapInfoGetPixelBytes( struct CGBitmapInfo info, struct MulleIntegerPoint origin, void *bytes)
+  CGBitmapInfoGetPixelBytes( struct CGBitmapInfo info, struct CGPixelPoint origin, void *bytes)
 {
    return( &((uint8_t *) bytes)[ CGBitmapInfoGetLineByteOffset( info, origin.y) +
                                  origin.x * CGBitmapEncodingGetPixelSize( info.encoding)]);
@@ -499,7 +526,7 @@ struct CGBitmap
 {
    void                     *bytes;
    struct CGBitmapInfo      info;
-   struct mulle_allocator   *allocator;
+   struct mulle_allocator   *allocator;  // NULL is static
 };
 
 
@@ -518,6 +545,29 @@ struct CGBitmap
    .info      = CGBitmapInfoNull, \
    .allocator = 0                 \
 })
+
+
+#define CGBitmapStaticRGBABytesData( i_bytes, w, h) \
+(struct CGBitmap) {                                 \
+   .bytes     = (i_bytes),                          \
+   .info      =                                     \
+   {                                                \
+      .size   = { (w), (h) },                       \
+      .stride = (w) * 4,                            \
+      .encoding = CGBitmapEncodingRGBABytes         \
+   }                                                \
+}
+
+#define CGBitmapEncodingRGBAFloats( i_floats, w, h) \
+(struct CGBitmap) {                                 \
+   .bytes     = (i_floats),                         \
+   .info      =                                     \
+   {                                                \
+      .size   = { (w), (h) },                       \
+      .stride = (w) * 4 * sizeof( float),           \
+      .encoding = CGBitmapEncodingRGBAFloats        \
+   }                                                \
+}
 
 
 
@@ -600,6 +650,18 @@ static inline int   CGBitmapHasMonochromeByteEncoding( struct CGBitmap bitmap)
 }
 
 
+static inline struct CGPixelSize   _CGBitmapGetSize( struct CGBitmap *p)
+{
+   return( p->info.size);
+}
+
+
+static inline struct CGPixelSize   CGBitmapGetSize( struct CGBitmap bitmap)
+{
+   return( bitmap.info.size);
+}
+
+
 
 static inline void *
   _CGBitmapGetLineBytes( struct CGBitmap *p, NSUInteger y)
@@ -628,16 +690,24 @@ static inline NSInteger   CGBitmapGetLineLength( struct CGBitmap bitmap)
 
 
 
+static inline size_t   CGBitmapGetAllocationLength( struct CGBitmap bitmap)
+{
+   return( CGBitmapInfoGetAllocationLength( bitmap.info));
+}
+
+
+
+
 // random access lookup
 static inline void *
-  _CGBitmapGetPixelBytes( struct CGBitmap *p, struct MulleIntegerPoint point)
+  _CGBitmapGetPixelBytes( struct CGBitmap *p, struct CGPixelPoint point)
 {
 
    return( CGBitmapInfoGetPixelBytes( p->info, point, p->bytes));
 }
 
 static inline void *
-  CGBitmapGetPixelBytes( struct CGBitmap bitmap, struct MulleIntegerPoint point)
+  CGBitmapGetPixelBytes( struct CGBitmap bitmap, struct CGPixelPoint point)
 {
 
    return( CGBitmapInfoGetPixelBytes( bitmap.info, point, bitmap.bytes));
@@ -703,6 +773,13 @@ static inline struct CGBitmap   CGBitmapCopy( struct CGBitmap image,
    dstImage = CGBitmapConvert( image, image.info, allocator);
    return( dstImage);   
 }
+
+
+int  _CGBitmapGetPixelRGBAFloatComponents( struct CGBitmap *bitmap,
+                                           struct CGPixelPoint point,
+                                           float rgba[ 4]);
+
+void   CGBitmapColorAverage1x1AtPoint( struct CGBitmap bitmap, float x, float y, float rgba[ 4]);
 
 
 #endif
