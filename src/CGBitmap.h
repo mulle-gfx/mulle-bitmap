@@ -2,40 +2,12 @@
 #define cg_bitmap_h__
 
 #include "include.h"
+
 #include <stdint.h>
 #include <stddef.h>
 #include <assert.h>
 #include <string.h>
 
-#ifndef NSINTEGER_DEFINED
-
-//
-// this must be identical to MulleObjC/src/MulleObjCIntegral.h
-//
-typedef uintptr_t   NSUInteger;
-typedef intptr_t    NSInteger;
-
-#define NSIntegerMax    ((NSInteger) (((NSUInteger) -1) >> 1))
-#define NSIntegerMin    (-((NSInteger) (((NSUInteger) -1) >> 1)) - 1)
-#define NSUIntegerMax   ((NSUInteger) -1)
-#define NSUIntegerMin   (0)
-
-#define NSINTEGER_DEFINED
-
-#endif
-
-
-// not defined by MulleObjC...
-static inline NSInteger   NSIntegerMaximum( NSInteger x, NSInteger y)
-{
-   return( x > y ? x : y);
-}
-
-
-static inline NSInteger   NSIntegerMinimum( NSInteger x, NSInteger y)
-{
-   return( x < y ? x : y);
-}
 
 
 
@@ -75,11 +47,13 @@ typedef struct CGPixelPoint
    NSInteger   y;
 } CGPixelPoint;
 
+
 #define CGPixelPointData( i_x, i_y) \
 (struct CGPixelPoint) {             \
-   .x = i_x,                             \
-   .y = i_y                              \
+   .x = i_x,                        \
+   .y = i_y                         \
 }
+
 
 static inline struct CGPixelPoint    CGPixelPointMake( NSInteger x, NSInteger y)
 {
@@ -87,6 +61,13 @@ static inline struct CGPixelPoint    CGPixelPointMake( NSInteger x, NSInteger y)
 }
 
 #define CGPixelPointZero   CGPixelPointMake( 0, 0)
+
+
+static inline int   CGPixelPointEqualToPixelPoint( struct CGPixelPoint a,
+                                                   struct CGPixelPoint b)
+{
+    return( a.x == b.x && a.y == b.y);
+}
 
 
 //
@@ -101,12 +82,12 @@ typedef struct CGPixelSize
 
 #define CGPixelSizeData( i_w, i_h) \
 (struct CGPixelSize) {             \
-   .width  = i_w,                       \
-   .height = i_h                        \
+   .width  = i_w,                  \
+   .height = i_h                   \
 }
 
 
-static inline struct CGPixelSize    CGPixelSizeMake(NSInteger w, NSInteger h)
+static inline struct CGPixelSize    CGPixelSizeMake( NSInteger w, NSInteger h)
 {
    assert( w >= 0);
    assert( h >= 0);
@@ -117,8 +98,8 @@ static inline struct CGPixelSize    CGPixelSizeMake(NSInteger w, NSInteger h)
 #define CGPixelSizeZero  CGPixelSizeMake( 0, 0)
 
 
-static inline int   CGPixelSizeEqualToIntegerSize( struct CGPixelSize a,
-                                                        struct CGPixelSize b)
+static inline int   CGPixelSizeEqualToPixelSize( struct CGPixelSize a,
+                                                 struct CGPixelSize b)
 {
     return( a.width == b.width && a.height == b.height);
 }
@@ -133,23 +114,23 @@ typedef struct CGPixelRect
 
 #define CGPixelRectData( i_x, i_y, i_w, i_h) \
 (struct CGPixelRect) {                       \
-   .origin.x    = i_x,                            \
-   .origin.y    = i_y,                            \
-   .size.width  = i_w,                            \
-   .size.height = i_h                             \
+   .origin.x    = i_x,                       \
+   .origin.y    = i_y,                       \
+   .size.width  = i_w,                       \
+   .size.height = i_h                        \
 }
 
 
 static inline struct CGPixelRect    CGPixelRectMake( NSInteger x,
-                                                               NSInteger y,
-                                                               NSInteger w,
-                                                               NSInteger h)
+                                                     NSInteger y,
+                                                     NSInteger w,
+                                                     NSInteger h)
 {
    return( (struct CGPixelRect){ .origin.x = x,
-                                      .origin.y = y,
-                                      .size.width = w,
-                                      .size.height = h
-                                    });
+                                 .origin.y = y,
+                                 .size.width = w,
+                                 .size.height = h
+                               });
 }
 
 
@@ -167,31 +148,38 @@ struct CGPixelRect CGPixelRectUnion( struct CGPixelRect r1,
 
 // MulleCG can only draw CGBitmapEncodingRGBABytes and
 // CGBitmapEncodingFlipYRGBABytes. But occasionally it needs to handle other
-// formats as welll.
+// formats as well.
 //
-// ffffobbbtnnn | ssssssss
-// --------------------
-// 11111110000000000
-// 65432109876543210
+// | pppppp | xxxxffffobbbtnnn | ssssssss |
+// |--------|------------------|----------|
+// | 222222 | 2222111111111100 | 00000000 |
+// | 987654 | 3210987654321098 | 76543210 |
 //
+// p: palette size
 // s: pixel size in bytes
-// n: color count 0-7
+// n: color count 0-7   // 1: mono 3: e.g rgb  4: e.g. RGBA  0: palette
 // t: 0 integer 1: FP
 // b: 0: char/float  1:int16_t,double  2:int32_t, 3: int64_t
 // o: 0 not flipped, 1 flipped
 // f: 0 RGB(A)
 // f: 1 HSV
+// x: unused
 
-#define  CGBitmapEncodingMakeHi( f, o, b, t, n) \
+#define CGBitmapEncodingMakeHi( f, o, b, t, n) \
    (((f & 0xF) << 8) | ((o & 0x1) << 7) | ((b & 0x7) << 4) | ((t & 0x1) << 3) | (n & 0x7))
 
-#define  CGBitmapEncodingGetHi( e)  ((e) >> 8)
-#define  CGBitmapEncodingGetLo( e)  ((e) & 0xFF)
+#define CGBitmapEncodingGetHi( e)  ((e) >> 8)
+#define CGBitmapEncodingGetLo( e)  ((e) & 0xFF)
 
-#define  CGBitmapEncodingMakeWithHiLo( hi, lo) (((hi) << 8) | ((lo) & 0xFF))
+#define CGBitmapEncodingMakeWithHiLo( hi, lo) (((hi) << 8) | ((lo) & 0xFF))
 
-#define  CGBitmapEncodingMake( f, o, b, t, n, s)  \
+#define CGBitmapEncodingMake( f, o, b, t, n, s)  \
    CGBitmapEncodingMakeWithHiLo( CGBitmapEncodingMakeHi( f, o, b, t, n), s)
+
+// abandoned really
+#define CGBitmapEncodingPaletteMake( f, s, p)                                \
+   (CGBitmapEncodingMakeWithHiLo( CGBitmapEncodingMakeHi( f, 0, 0, 0, 0), s) \
+                                  | ((uint32_t) (p) << 24))
 
 
 enum CGBitmapEncoding
@@ -212,8 +200,11 @@ enum CGBitmapEncoding
    CGBitmapEncodingRGBBytes              = CGBitmapEncodingMake( 0, 0, 0, 0, 3, 3 * sizeof( uint8_t)),
    CGBitmapEncodingFlipYRGBBytes         = CGBitmapEncodingMake( 0, 1, 0, 0, 3, 3 * sizeof( uint8_t)),
    CGBitmapEncodingRGBFloats             = CGBitmapEncodingMake( 0, 0, 0, 1, 3, 3 * sizeof( float)),
-   CGBitmapEncodingFlipYRGBFloats        = CGBitmapEncodingMake( 0, 1, 0, 1, 3, 3 * sizeof( float))
+   CGBitmapEncodingFlipYRGBFloats        = CGBitmapEncodingMake( 0, 1, 0, 1, 3, 3 * sizeof( float)),
 };
+
+#define CGBitmapEncodingUnknown 0
+
 
 typedef uintptr_t   CGBitmapEncoding;
 
@@ -248,6 +239,19 @@ static inline int   CGBitmapEncodingHasAlpha( CGBitmapEncoding e)
 }
 
 
+static inline int   CGBitmapEncodingHasPalette( CGBitmapEncoding e)
+{
+   return( CGBitmapEncodingGetNumberOfColorComponents( e) == 0);
+}
+
+
+static inline int   CGBitmapEncodingGetPaletteSize( CGBitmapEncoding e)
+{
+   assert( CGBitmapEncodingHasPalette( e));
+   return( (uint32_t) e >> 24);
+}
+
+
 static inline size_t   CGBitmapEncodingGetPixelSize( CGBitmapEncoding e)
 {
    assert( (CGBitmapEncodingGetNumberOfColorComponents( e) *
@@ -272,6 +276,7 @@ static inline int  CGBitmapEncodingByFlipping( CGBitmapEncoding e)
    return( CGBitmapEncodingMakeWithHiLo( hi ^ 0x80, lo));
 }
 
+
 static inline int  CGBitmapEncodingByRemovingFlipping( CGBitmapEncoding e)
 {
    NSInteger   hi;
@@ -281,7 +286,6 @@ static inline int  CGBitmapEncodingByRemovingFlipping( CGBitmapEncoding e)
    lo = CGBitmapEncodingGetLo( e);
    return( CGBitmapEncodingMakeWithHiLo( hi & ~0x80, lo));
 }
-
 
 
 static inline int  CGBitmapEncodingIsFP( CGBitmapEncoding e)
@@ -333,13 +337,31 @@ static inline int   CGBitmapEncodingIsMonochrome( CGBitmapEncoding e)
 
 
 
+static inline int   CGBitmapEncodingCompareColorQuality( CGBitmapEncoding a, CGBitmapEncoding b)
+{
+   int   diff;
+
+   if( a == b)
+      return( 0);
+   if( CGBitmapEncodingByFlipping( a) == b)
+      return( 0);
+
+   diff = (CGBitmapEncodingGetNumberOfColorComponents( a) * CGBitmapEncodingGetSizeOfComponent( a))
+          - (CGBitmapEncodingGetNumberOfColorComponents( b) * CGBitmapEncodingGetSizeOfComponent( a));
+
+   return( (diff < 0) ? -1 : (diff ? 1 : 0));
+}
+
+
+
+
 
 // this is a a mulle addition
 struct CGBitmapInfo
 {
    struct CGPixelSize    size;
-   NSInteger                  stride;
-   CGBitmapEncoding           encoding;
+   NSInteger             stride;
+   CGBitmapEncoding      encoding;
 };
 
 
@@ -381,13 +403,13 @@ static inline struct CGBitmapInfo
                      NSInteger stride,
                      CGBitmapEncoding encoding)
 {
-   if( size.width <= 0 || size.height <= 0)
+   if( size.width <= 0 || size.height <= 0 || encoding == CGBitmapEncodingUnknown)
       return( CGBitmapInfoNull);
 
    return( (struct CGBitmapInfo){ .size = size,
                                   .stride = stride
-                                                ? stride
-                                                : size.width * CGBitmapEncodingGetPixelSize( encoding),
+                                  ? stride
+                                  : size.width * CGBitmapEncodingGetPixelSize( encoding),
                                   .encoding = encoding});
 }
 
@@ -570,7 +592,6 @@ struct CGBitmap
 }
 
 
-
 static inline struct CGBitmap   CGBitmapMake( void *bytes,
                                               struct CGBitmapInfo info,
                                               struct mulle_allocator *allocator)
@@ -738,6 +759,24 @@ static inline struct mulle_allocator  *CGBitmapGetAllocator( struct CGBitmap bit
 }
 
 
+static inline void   *CGBitmapGetBytes( struct CGBitmap bitmap)
+{
+   return( bitmap.bytes);
+}
+
+
+static inline NSInteger  CGBitmapGetWidth( struct CGBitmap bitmap)
+{
+   return( bitmap.info.size.width);
+}
+
+
+static inline NSInteger  CGBitmapGetHeight( struct CGBitmap bitmap)
+{
+   return( bitmap.info.size.height);
+}
+
+
 static inline NSInteger  CGBitmapGetStride( struct CGBitmap bitmap)
 {
    return( CGBitmapInfoGetStride( bitmap.info));
@@ -752,8 +791,9 @@ static inline int
 
 
 
-// This is a generic (super slow) conversion routine for bitmaps of different
-// sized and encodings. And it doesn't interpolate nicely :(
+//
+// This is a generic conversion routine for bitmaps of different
+// sized and encodings. it uses stb_image_resize2 for its purposes
 //
 // return values:
 // CGBitmapNull  : image can not be converted
@@ -781,5 +821,8 @@ int  _CGBitmapGetPixelRGBAFloatComponents( struct CGBitmap *bitmap,
 
 void   CGBitmapColorAverage1x1AtPoint( struct CGBitmap bitmap, float x, float y, float rgba[ 4]);
 
+
+MULLE__BITMAP_EXTERN_GLOBAL
+struct mulle_allocator   mulle_stbir_allocator;
 
 #endif

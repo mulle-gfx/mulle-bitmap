@@ -11,6 +11,7 @@ endif()
 # contents selected with patternfile ??-source--sources
 #
 set( SOURCES
+src/CGBitmap+BMP.c
+src/CGBitmap+STBImage.c
 src/CGBitmap.c
-src/bmp-writer.c
 )

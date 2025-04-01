@@ -47,8 +47,9 @@ src/include.h
 # contents selected with patternfile ??-header--public-headers
 #
 set( PUBLIC_HEADERS
+src/CGBitmap+BMP.h
+src/CGBitmap+STBImage.h
 src/CGBitmap.h
-src/bmp-writer.h
 src/mulle-bitmap.h
 src/stb_image.h
 src/stb_image_resize2.h

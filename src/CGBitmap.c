@@ -2,33 +2,6 @@
 
 #include <math.h>
 
-// Check the stb_image_resize2.h and stb_image.h for more details about
-// these defined and other compiler flags:
-//
-// define STBI_SSE2
-// define STBI_NEON
-// define STBIR_SSE2
-// define STBIR_NEON
-//
-// these defines are probably useful to set depending on architecture,
-// let cmake do this... BUT! then also set these flags in mulle-gfx
-//
-
-#ifndef NO_STB_IMAGE_IMPLEMENTATION
-# define STB_IMAGE_IMPLEMENTATION
-#endif
-// we don't want <math.h> here for now, so don't do those until i need them
-#define STBI_NO_LINEAR
-#define STBI_NO_HDR
-
-// we don't need all image formats so turn off some
-//#define STBI_NO_GIF
-#define STBI_NO_TGA
-#define STBI_NO_PSD
-#define STBI_NO_PIC
-#define STBI_NO_PNM
-#define STBI_NO_BMP   // have own BMP writer
-#include <stb_image.h>
 
 //
 //
@@ -40,6 +13,25 @@
 
 # include <stb_image_resize2.h>
 #endif
+
+
+static void   stbir_image_allocator_free( void *block, struct mulle_allocator *allocator)
+{
+   STBIR_FREE( block, 0);
+}
+
+
+// the stbi_image allocator is just there for freeing resized image data
+struct mulle_allocator   mulle_stbir_allocator =
+{
+   .calloc  = (void *(*)( size_t, size_t, struct mulle_allocator *)) abort,
+   .realloc = (void *(*)( void *, size_t, struct mulle_allocator *)) abort,
+   .free    = stbir_image_allocator_free,
+   .fail    = mulle_allocation_fail
+};
+
+
+
 
 // https://stackoverflow.com/questions/14330/rgb-to-monochrome-conversion
 static void   *MonochromeByteRead( void *p_in, float rgba[ 4])
@@ -509,7 +501,7 @@ struct CGBitmap   CGBitmapConvert( struct CGBitmap srcImage,
    if( CGBitmapInfoGetEncoding( srcInfo) != CGBitmapInfoGetEncoding( dstInfo))
       change |= EncodingChange;
       // just a geometry change ?
-   if( ! CGPixelSizeEqualToIntegerSize( srcInfo.size, dstInfo.size))
+   if( ! CGPixelSizeEqualToPixelSize( srcInfo.size, dstInfo.size))
       change |= GeometryChange;
    if( srcInfo.stride != dstInfo.stride)
       change |= StrideChange;
@@ -542,7 +534,7 @@ struct CGBitmap   CGBitmapConvert( struct CGBitmap srcImage,
       // the conversion is pretty lame: we convert to RGBA float and then
       // convert to what we want, if the encoding differs.
       // TODO: use STB if available ?
-      if( CGPixelSizeEqualToIntegerSize( dstInfo.size, srcImage.info.size))
+      if( CGPixelSizeEqualToPixelSize( dstInfo.size, srcImage.info.size))
       {
          _CGBitmapCopy( dstImage, srcImage);
          return( dstImage);
@@ -583,7 +575,7 @@ static inline struct CGPixelRect   CGPixelRectStandardize( struct CGPixelRect  r
 
 
 struct CGPixelRect   CGPixelRectIntersection( struct CGPixelRect r1,
-                                                        struct CGPixelRect r2)
+                                              struct CGPixelRect r2)
 {
    NSInteger  x1, y1, x2, y2;
 
@@ -629,7 +621,7 @@ struct CGPixelRect   CGPixelRectIntersection( struct CGPixelRect r1,
 
 
 struct CGPixelRect   CGPixelRectUnion( struct CGPixelRect r1,
-                                                 struct CGPixelRect r2)
+                                       struct CGPixelRect r2)
 {
    NSInteger x1, y1, x2, y2;
 
@@ -844,3 +836,5 @@ char   *CGBitmapEncodingUTF8String( CGBitmapEncoding encoding)
    }
    return( "???");
 }
+
+

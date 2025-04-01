@@ -1,1 +1,1 @@
-mulle-bitmap;${MULLE__BITMAP_NODETYPE:-tar};;7D3AA578-2ECA-41B4-8A42-6A5419D1D188;${MULLE__BITMAP_URL:-https://github.com/nat/mulle-bitmap/archive/${MULLE_TAG}.tar.gz};${MULLE__BITMAP_BRANCH};${MULLE__BITMAP_TAG:-latest};;
+mulle-bitmap;${MULLE__BITMAP_NODETYPE:-tar};;1ECE4771-934F-4001-9CA6-C0DD8D3A8F7C;${MULLE__BITMAP_URL:-https://github.com/mulle-kybernetik-tv/mulle-bitmap/archive/${MULLE_TAG}.tar.gz};${MULLE__BITMAP_BRANCH};${MULLE__BITMAP_TAG:-latest};;

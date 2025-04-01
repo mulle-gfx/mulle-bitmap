@@ -6,8 +6,10 @@
    "license" : "UNLICENSED",
    "repo" : "MulleUI/mulle-bitmap",
    "src" : [
-      "src/bmp-writer.c",
-      "src/bmp-writer.h",
+      "src/CGBitmap+BMP.c",
+      "src/CGBitmap+BMP.h",
+      "src/CGBitmap+STBImage.c",
+      "src/CGBitmap+STBImage.h",
       "src/CGBitmap.c",
       "src/CGBitmap.h",
       "src/include-private.h",
