@@ -2,6 +2,11 @@
 
 #include <stdio.h>
 
+#ifdef _WIN32
+# include <io.h>
+# include <fcntl.h>
+#endif
+
 
 static unsigned char   rgba_pixels[ 2][ 2][ 4] = 
 {
@@ -12,8 +17,12 @@ static unsigned char   rgba_pixels[ 2][ 2][ 4] =
 
 int   main( int argc, char *argv[])
 {
+#ifdef _WIN32
+   _setmode( _fileno( stdout), _O_BINARY);
+#else
    if( ! freopen( NULL, "wb", stdout))
       return( 1);
+#endif
 
    if( bmpfile_write_rgba32_header( stdout, 2, 2))
    {

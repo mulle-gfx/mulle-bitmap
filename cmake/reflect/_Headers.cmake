@@ -11,8 +11,9 @@ endif()
 # contents are derived from the file locations
 
 set( INCLUDE_DIRS
-src
 src/reflect
+src/generic
+src
 )
 
 #
@@ -26,7 +27,7 @@ src/reflect/_mulle-bitmap-include-private.h
 # contents selected with patternfile ??-header--private-generic-headers
 #
 set( PRIVATE_GENERIC_HEADERS
-src/include-private.h
+src/generic/include-private.h
 )
 
 #
@@ -40,7 +41,7 @@ src/reflect/_mulle-bitmap-include.h
 # contents selected with patternfile ??-header--public-generic-headers
 #
 set( PUBLIC_GENERIC_HEADERS
-src/include.h
+src/generic/include.h
 )
 
 #
@@ -53,5 +54,6 @@ src/CGBitmap.h
 src/mulle-bitmap.h
 src/stb_image.h
 src/stb_image_resize2.h
+src/stb_image_write.h
 )
 

@@ -26,7 +26,7 @@ int   main( int argc, char *argv[])
       for( x = -1.5f; x < 2.6f; x += 0.25f)
       {
          CGBitmapColorAverage1x1AtPoint( bitmap, x, y, rgba);
-         printf( "%.2f,%.2f: %02x%02x%02x%02x\n",
+         mulle_printf( "%.2f,%.2f: %02x%02x%02x%02x\n",
                      x, y,
                      (unsigned int) roundf( rgba[ 0] * 255.0),
                      (unsigned int) roundf( rgba[ 1] * 255.0),
@@ -34,7 +34,7 @@ int   main( int argc, char *argv[])
                      (unsigned int) roundf( rgba[ 3] * 255.0));
 
       }
-      printf( "\n");
+      mulle_printf( "\n");
    }
 
    CGBitmapDone( bitmap);
