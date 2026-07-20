@@ -4,7 +4,7 @@
    "description" : "👾 mulle-bitmap describes and handles... bitmaps",
    "keywords" : [],
    "license" : "UNLICENSED",
-   "repo" : "MulleUI/mulle-bitmap",
+   "repo" : "mulle-gfx/mulle-bitmap",
    "src" : [
       "asset/dox/TOC.md",
       "src/CGBitmap+BMP.c",

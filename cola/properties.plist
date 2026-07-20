@@ -3,21 +3,54 @@
    {
       description="👾 mulle-bitmap describes and handles... bitmaps";
       domain="github";
+      language="c";
+      dialect="c";
       name="mulle-bitmap";
       user="mulle-gfx";
       repo="mulle-bitmap";
-      homepage="https://github.com/MulleUI/mulle-bitmap/tree/mulle-bitmap.git";
-      license="UNLICENSED"
+      homepage="https://github.com/mulle-gfx/mulle-bitmap";
+      license="UNLICENSED";
    };
    dependencies =
    (
       {
-         description="🌋 Almagamated library of mulle-core and mulle-c";
+         domain="github";
+         name="zlib";
+         repo="zlib";
+         url="https://github.com/madler/zlib";
+         user="madler";
+      },
+      {
+         description="🌋 Almagamated library of mulle-core + mulle-concurrent + mulle-c";
          domain="github";
          name="mulle-core";
          repo="mulle-core";
          url="https://github.com/mulle-core/mulle-core";
          user="mulle-core";
+      }
+   );
+   embedded =
+   (
+      {
+         domain="github";
+         name="src/stb_image.h";
+         repo="stb";
+         url="https://raw.githubusercontent.com/nothings/stb";
+         user="nothings";
+      },
+      {
+         domain="github";
+         name="src/stb_image_resize2.h";
+         repo="stb";
+         url="https://raw.githubusercontent.com/nothings/stb";
+         user="nothings";
+      },
+      {
+         domain="github";
+         name="src/stb_image_write.h";
+         repo="stb";
+         url="https://raw.githubusercontent.com/nothings/stb";
+         user="nothings";
       }
    );
 }

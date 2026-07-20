@@ -24,13 +24,18 @@ organization: width, height, pixel encoding and stride.
 | `struct CGBitmapInfo`      | description of a bitmap except for the actual data |
 | `struct CGBitmap`          | representation of an actual bitmap in memory       |
 
+bitmap resizing courtesy of stb_image_resize2.h.
+
+This library also includes stb_image.h but doesn't use it (yet). It's here
+to be shared with nanovg and UIImage.h.
+
+MEMO: not sure if CGBitmap should be expanded to use stb_image.
 
 
 
-
-| Release Version                                       | Release Notes
-|-------------------------------------------------------|--------------
-| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-bitmap.svg?branch=release) [![Build Status](https://github.com/mulle-gfx/mulle-bitmap/workflows/CI/badge.svg?branch=release)](//github.com/mulle-gfx/mulle-bitmap/actions) | [RELEASENOTES](RELEASENOTES.md) |
+| Release Version                                       | Release Notes  | AI Documentation
+|-------------------------------------------------------|----------------|---------------
+| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-bitmap.svg) [![Build Status](https://github.com/mulle-gfx/mulle-bitmap/workflows/CI/badge.svg)](//github.com/mulle-gfx/mulle-bitmap/actions) | [RELEASENOTES](RELEASENOTES.md) | [DeepWiki for mulle-bitmap](https://deepwiki.com/mulle-gfx/mulle-bitmap)
 
 
 
@@ -47,9 +52,9 @@ organization: width, height, pixel encoding and stride.
 
 ## Add
 
-**This project is a component of the [mulle-core](//github.com/mulle-core/mulle-core) library. As such you usually will *not* add or install it
-individually, unless you specifically do not want to link against
-`mulle-core`.**
+**This project is a component of the [mulle-gfx](//github.com/mulle-gfx/mulle-gfx) library.
+As such you usually will *not* add or install it individually, unless you
+specifically do not want to link against `mulle-gfx`.**
 
 
 ### Add as an individual component
@@ -88,7 +93,8 @@ Install the requirements:
 
 | Requirements                                 | Description
 |----------------------------------------------|-----------------------
-| [mulle-core](https://github.com/mulle-core/mulle-core)             | 🌋 Almagamated library of mulle-core and mulle-c
+| [zlib](https://github.com/madler/zlib)             | 
+| [mulle-core](https://github.com/mulle-core/mulle-core)             | 🌋 Almagamated library of mulle-core + mulle-concurrent + mulle-c
 
 Install **mulle-bitmap** into `/usr/local` with [cmake](https://cmake.org):
 
