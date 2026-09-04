@@ -1,0 +1,47 @@
+## Add
+
+**This project is a component of the [mulle-gfx](//github.com/mulle-gfx/mulle-gfx) library.
+As such you usually will *not* add or install it individually, unless you
+specifically do not want to link against `mulle-gfx`.**
+
+
+### Add as a cmake subproject
+
+``` bash
+git submodule add -f --name "mulle-core" \
+   "https://github.com/mulle-core/mulle-core.git" \
+   "stash/mulle-core"
+git submodule add -f --name "mulle-bitmap" \
+   "https://github.com/{{ project.user }}/{{ project.repo }}.git" \
+   "stash/mulle-bitmap"
+git submodule update --init --recursive
+```
+
+Then in your `CMakeLists.txt`:
+
+``` cmake
+add_subdirectory( stash/mulle-core)
+add_subdirectory( stash/mulle-bitmap)
+
+target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-bitmap)
+target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-core)
+```
+
+### Add with mulle-sde
+
+Use [mulle-sde](//github.com/mulle-sde) to add {{ project.name }} to your project:
+
+``` sh
+mulle-sde add {{ project.domain }}:{{ project.user }}/{{ project.repo }}
+```
+
+{% if not config.skipClibAdd %}
+### Add sources with clib
+
+``` sh
+clib install --out src/{{ project.user }} {{ project.user }}/{{ project.repo }}
+```
+
+Add `-isystem src/{{ project.user }}` to your `CFLAGS` and compile all the sources that were downloaded with your project.
+
+{% endif %}

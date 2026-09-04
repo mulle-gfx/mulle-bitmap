@@ -1,3 +1,37 @@
+//
+//  CGBitmap.c
+//  mulle-bitmap
+//
+//  Copyright (c) 2021 Nat! - Mulle kybernetiK.
+//  All rights reserved.
+//
+//
+//  Redistribution and use in source and binary forms, with or without
+//  modification, are permitted provided that the following conditions are met:
+//
+//  Redistributions of source code must retain the above copyright notice, this
+//  list of conditions and the following disclaimer.
+//
+//  Redistributions in binary form must reproduce the above copyright notice,
+//  this list of conditions and the following disclaimer in the documentation
+//  and/or other materials provided with the distribution.
+//
+//  Neither the name of Mulle kybernetiK nor the names of its contributors
+//  may be used to endorse or promote products derived from this software
+//  without specific prior written permission.
+//
+//  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+//  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+//  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+//  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+//  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+//  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+//  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+//  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+//  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+//  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+//  POSSIBILITY OF SUCH DAMAGE.
+//
 #include "CGBitmap.h"
 
 #include "CGBitmap+STBImage.h"
@@ -13,9 +47,9 @@ static void   *MonochromeByteRead( void *p_in, float rgba[ 4])
    float    mono;
 
    mono     = *p++ / 255.0f;
-   rgba[ 0] = 0.2125f * mono;
-   rgba[ 1] = 0.7154f * mono;
-   rgba[ 2] = 0.0721f * mono;
+   rgba[ 0] = mono;
+   rgba[ 1] = mono;
+   rgba[ 2] = mono;
    rgba[ 3] = 1.0f;
    return( p);
 }
@@ -40,10 +74,10 @@ static void   *MonochromeFloatRead( void *p_in, float rgba[ 4])
    float   *p = p_in;
    float   mono;
 
-   mono     = *p++ / 255.0f;
-   rgba[ 0] = 0.2125f * mono;
-   rgba[ 1] = 0.7154f * mono;
-   rgba[ 2] = 0.0721f * mono;
+   mono     = *p++;
+   rgba[ 0] = mono;
+   rgba[ 1] = mono;
+   rgba[ 2] = mono;
    rgba[ 3] = 1.0f;
    return( p);
 }
@@ -297,6 +331,13 @@ static void  _CGBitmapCopy( struct CGBitmap dstImage,
    dstIO       = IOFunctionForWritingEncoding( dstEncoding);
    srcIO       = IOFunctionForReadingEncoding( srcEncoding);
 
+   //
+   // MEMO: dstIO/srcIO are 0 for encodings outside the defined set. We don't
+   //       check, because the memcpy path below never calls them and the only
+   //       caller (CGBitmapConvert) sources encodings from the enum. An
+   //       undefined encoding combined with a differing src/dst encoding
+   //       would be a NULL call here.
+   //
    CGBitmapLineIteratorInit( &dstRover, dstInfo, dstImage.bytes);
    CGBitmapLineIteratorInit( &srcRover, srcInfo, srcImage.bytes);
 
@@ -452,7 +493,7 @@ struct CGBitmap   CGBitmapConvert( struct CGBitmap srcImage,
          return( dstImage);
       }
 
-      default : ; // fall thru
+   default : ; // fall thru
    }
 
    // TODO: for geometry changes to a different encoding (like grayscale)
@@ -460,7 +501,7 @@ struct CGBitmap   CGBitmapConvert( struct CGBitmap srcImage,
    //       change (STB code)
    //
 #ifndef MULLE_BITMAP_NO_STB_IMAGE_RESIZE
-   if( _CGBitmapConvertSTB( dstImage, srcImage) == 0)
+   if( _CGBitmapConvertSTB( dstImage, srcImage))
       return( dstImage);
 #endif
    _CGBitmapConvert( dstImage, srcImage);

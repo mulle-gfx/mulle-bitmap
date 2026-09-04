@@ -1,7 +1,42 @@
+//
+//  CGBitmap+BMP.c
+//  mulle-bitmap
+//
+//  Copyright (c) 2025 Nat! - Mulle kybernetiK.
+//  All rights reserved.
+//
+//
+//  Redistribution and use in source and binary forms, with or without
+//  modification, are permitted provided that the following conditions are met:
+//
+//  Redistributions of source code must retain the above copyright notice, this
+//  list of conditions and the following disclaimer.
+//
+//  Redistributions in binary form must reproduce the above copyright notice,
+//  this list of conditions and the following disclaimer in the documentation
+//  and/or other materials provided with the distribution.
+//
+//  Neither the name of Mulle kybernetiK nor the names of its contributors
+//  may be used to endorse or promote products derived from this software
+//  without specific prior written permission.
+//
+//  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+//  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+//  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+//  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+//  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+//  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+//  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+//  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+//  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+//  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+//  POSSIBILITY OF SUCH DAMAGE.
+//
 #include "CGBitmap+BMP.h"
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #ifdef _WIN32
 static inline int putc_unlocked( int c, FILE *fp)
@@ -60,6 +95,12 @@ static void   bmp_init_infoheader( bmp_infoheader_t infoheader,
    infoheader[11] = (unsigned char) (-height >> 24);
    infoheader[12] = (unsigned char) (1);
    infoheader[14] = (unsigned char) (BMP_BYTESPERPIXEL * 8);
+   //
+   // MEMO: biCompression at offset 16 stays 0 (BI_RGB) courtesy of the memset.
+   //       Under BI_RGB most readers ignore the fourth byte of each pixel, so
+   //       the alpha we write is not honored. Real alpha would need
+   //       BI_BITFIELDS with a BITMAPV4HEADER. Good enough for a debug dumper.
+   //
 }
 
 
@@ -78,7 +119,6 @@ int   bmpfile_write_rgba32_header( FILE *fp,
    written += fwrite( infoheader, 1, sizeof( bmp_infoheader_t), fp);
    if( written != sizeof( bmp_fileheader_t) + sizeof( bmp_infoheader_t))
    {
-      fclose( fp);
       return( -1);
    }
    return( 0);
@@ -237,13 +277,14 @@ int   CGBitmapWriteToBMPFile( struct CGBitmap bitmap,
 int   CGBitmapDump( struct CGBitmap bitmap)        // in pixels
 {
    static int   nr;
-   int          rval;
+   char         filename[ 32];
 
-   mulle_buffer_do( buffer)
-   {
-      mulle_buffer_sprintf( buffer, "dump-%04x.bmp", nr++ % 10000);
-      rval = CGBitmapWriteToBMPFile( bitmap, mulle_buffer_get_string( buffer));
-   }
-   return( rval);
-}                       
+   //
+   // a growable buffer is overkill for a 14 byte filename, and keeping this
+   // free of mulle-buffer keeps the library's dependencies down to
+   // mulle-c11 and mulle-allocator
+   //
+   snprintf( filename, sizeof( filename), "dump-%04u.bmp", nr++ % 10000);
+   return( CGBitmapWriteToBMPFile( bitmap, filename));
+}
 

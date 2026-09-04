@@ -1,35 +1,44 @@
 # mulle-bitmap
 
-#### 👾 mulle-bitmap describes and handles... bitmaps
+#### 👾 Integer-based bitmap handling
 
-Bitmaps use integer values. That's in contrast to [mulle-geometry](//github.com/MulleUI/mulle-geometry),
+Bitmaps use integer values. That's in contrast to [mulle-geometry](//github.com/mulle-gfx/mulle-geometry),
 which uses floating point values.
-The datatypes of both libraries are fairly similiar though. mulle-bitmap can
-perform a limited amount of bitmap format conversions. These conversions are
-very inefficent though and only intended as fallback code.
 
-mulle-bitmap also contains a small BMP file format writer. For more file
-formats use [MulleUIImage](//github.com/MulleUI/MulleUIImage).
+mulle-bitmap provides:
 
-The `struct CGBitmap` can be used to maintain an uncompressed bitmap. It
-references the bitmap data and contains the information about the bitmap
-organization: width, height, pixel encoding and stride.
+- An uncompressed bitmap container (`struct CGBitmap`) with clear ownership
+  semantics
+- A packed, self-describing pixel format descriptor (`CGBitmapEncoding`) that
+  can be queried, compared and flipped without knowing the pixel type
+- Integer-based pixel geometry (`CGPixelPoint`, `CGPixelSize`, `CGPixelRect`)
+- Format conversion between mono/RGB/RGBA in byte or float variants
+- Bitmap resizing via the bundled `stb_image_resize2`
+- Image loading from file, FILE* or memory via the bundled `stb_image`
+- A debug BMP writer
 
 | Datatype                   | Description                                        |
 |----------------------------|----------------------------------------------------|
-| `struct MulleIntegerPoint` | `.x` and `.y` in integer                           |
-| `struct MulleIntegerSize`  | `.width` and `.height` in integer                  |
-| `struct MulleIntegerRect`  | combines point `.origin` and size as `.size `      |
-| `CGBitmapEncoding`         | an enumeration of various bitmap encodings         |
+| `struct CGPixelPoint`      | `.x` and `.y` in integer                           |
+| `struct CGPixelSize`       | `.width` and `.height` in integer                  |
+| `struct CGPixelRect`       | combines point `.origin` and size as `.size`       |
+| `CGBitmapEncoding`         | a packed, self-describing pixel format descriptor  |
 | `struct CGBitmapInfo`      | description of a bitmap except for the actual data |
 | `struct CGBitmap`          | representation of an actual bitmap in memory       |
 
-bitmap resizing courtesy of stb_image_resize2.h.
+The types and encoding descriptor are available standalone via
+`#include <mulle-bitmap/CGBitmapTypes.h>` — no linkage required.
 
-This library also includes stb_image.h but doesn't use it (yet). It's here
-to be shared with nanovg and UIImage.h.
+### AI agent support
 
-MEMO: not sure if CGBitmap should be expanded to use stb_image.
+This library ships with structured documentation for AI-assisted development:
+
+- **[Coder Guide](asset/howto/coder/mulle-bitmap)** — quirks, patterns, encoding layout
+- **[API Summary](asset/dox/api/toc)** — function index
+- **[DeepWiki](https://deepwiki.com/mulle-gfx/mulle-bitmap)** — generated deep documentation
+
+Run `mulle-sde howto cat` and `mulle-sde api list` inside the project for
+inline access.
 
 
 
@@ -40,6 +49,80 @@ MEMO: not sure if CGBitmap should be expanded to use stb_image.
 
 
 
+## Documentation & Guides
+
+* [API Summary](asset/dox/api/toc)
+* [Coder Guide](asset/howto/coder/mulle-bitmap)
+
+## Usage
+
+Create an `RGBA` bitmap in memory, fill it and store it as a BMP file:
+
+``` c
+#include <mulle-bitmap/mulle-bitmap.h>
+#include <mulle-bitmap/CGBitmap+BMP.h>
+
+int  main( void)
+{
+   uint8_t  bytes[ 32 * 32 * 4];
+
+   for( int y = 0; y < 32; y++)
+      for( int x = 0; x < 32; x++)
+      {
+         uint8_t  *p = &bytes[ (y * 32 + x) * 4];
+         p[ 0] = x * 8;      /* red   -> horizontal */
+         p[ 1] = y * 8;      /* green -> vertical   */
+         p[ 2] = 0x40;       /* blue                */
+         p[ 3] = 0xFF;       /* alpha               */
+      }
+
+   struct CGBitmap  bitmap = CGBitmapStaticRGBABytesData( bytes, 32, 32);
+   CGBitmapWriteToBMPFile( bitmap, "gradient.bmp");
+   return( 0);
+}
+```
+
+The `CGBitmapEncoding` is a packed, self-describing format code. You can
+decode it and even flip it, without knowing the pixel type:
+
+``` c
+CGBitmapEncoding  encoding = CGBitmapGetEncoding( bitmap);
+
+printf( "%s (%zu bytes/pixel, %d channels, flipped: %d)\n",
+        CGBitmapEncodingUTF8String( encoding),
+        CGBitmapEncodingGetPixelSize( encoding),
+        CGBitmapEncodingGetNumberOfColorComponents( encoding),
+        CGBitmapEncodingIsFlipped( encoding));
+
+CGBitmapEncoding  topdown = CGBitmapEncodingByFlipping( encoding);
+```
+
+Load any image file and resize it:
+
+``` c
+#include <mulle-bitmap/mulle-bitmap.h>
+#include <mulle-bitmap/CGBitmap+STBImage.h>
+
+int  main( void)
+{
+   struct CGBitmap   src;
+   struct CGBitmap   dst;
+
+   CGBitmapInitWithContentsOfFile( &src, "photo.jpg");
+   if( CGBitmapIsNull( src))
+      return( 1);
+
+   // resize to 128x128 RGBA
+   struct CGBitmapInfo  dstInfo = CGBitmapInfoMakeWH( 128, 128, 0,
+                                                      CGBitmapEncodingRGBABytes);
+   dst = CGBitmapConvert( src, dstInfo);
+   CGBitmapDone( &src);
+
+   // use dst.bytes ...
+   CGBitmapDone( &dst);
+   return( 0);
+}
+```
 
 
 ### You are here
@@ -57,7 +140,29 @@ As such you usually will *not* add or install it individually, unless you
 specifically do not want to link against `mulle-gfx`.**
 
 
-### Add as an individual component
+### Add as a cmake subproject
+
+``` bash
+git submodule add -f --name "mulle-core" \
+   "https://github.com/mulle-core/mulle-core.git" \
+   "stash/mulle-core"
+git submodule add -f --name "mulle-bitmap" \
+   "https://github.com/mulle-gfx/mulle-bitmap.git" \
+   "stash/mulle-bitmap"
+git submodule update --init --recursive
+```
+
+Then in your `CMakeLists.txt`:
+
+``` cmake
+add_subdirectory( stash/mulle-core)
+add_subdirectory( stash/mulle-bitmap)
+
+target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-bitmap)
+target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-core)
+```
+
+### Add with mulle-sde
 
 Use [mulle-sde](//github.com/mulle-sde) to add mulle-bitmap to your project:
 
@@ -65,9 +170,7 @@ Use [mulle-sde](//github.com/mulle-sde) to add mulle-bitmap to your project:
 mulle-sde add github:mulle-gfx/mulle-bitmap
 ```
 
-To only add the sources of mulle-bitmap with dependency
-sources use [clib](https://github.com/clibs/clib):
-
+### Add sources with clib
 
 ``` sh
 clib install --out src/mulle-gfx mulle-gfx/mulle-bitmap
@@ -78,16 +181,7 @@ Add `-isystem src/mulle-gfx` to your `CFLAGS` and compile all the sources that w
 
 ## Install
 
-### Install with mulle-sde
-
-Use [mulle-sde](//github.com/mulle-sde) to build and install mulle-bitmap and all dependencies:
-
-``` sh
-mulle-sde install --prefix /usr/local \
-   https://github.com/mulle-gfx/mulle-bitmap/archive/latest.tar.gz
-```
-
-### Manual Installation
+### Install with cmake
 
 Install the requirements:
 
@@ -95,6 +189,8 @@ Install the requirements:
 |----------------------------------------------|-----------------------
 | [zlib](https://github.com/madler/zlib)             | 
 | [mulle-core](https://github.com/mulle-core/mulle-core)             | 🌋 Almagamated library of mulle-core + mulle-concurrent + mulle-c
+
+Download the latest [tar](https://github.com/mulle-gfx/mulle-bitmap/archive/refs/tags/latest.tar.gz) or [zip](https://github.com/mulle-gfx/mulle-bitmap/archive/refs/tags/latest.zip) archive and unpack it.
 
 Install **mulle-bitmap** into `/usr/local` with [cmake](https://cmake.org):
 
@@ -105,6 +201,15 @@ cmake -B build \
       -DCMAKE_BUILD_TYPE=Release &&
 cmake --build build --config Release &&
 cmake --install build --config Release
+```
+
+### Install with mulle-sde
+
+Use [mulle-sde](//github.com/mulle-sde) to build and install mulle-bitmap and all dependencies:
+
+``` sh
+mulle-sde install --prefix /usr/local \
+   https://github.com/mulle-gfx/mulle-bitmap/archive/latest.tar.gz
 ```
 
 

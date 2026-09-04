@@ -1,3 +1,37 @@
+//
+//  CGBitmap+STBImage.c
+//  mulle-bitmap
+//
+//  Copyright (c) 2025 Nat! - Mulle kybernetiK.
+//  All rights reserved.
+//
+//
+//  Redistribution and use in source and binary forms, with or without
+//  modification, are permitted provided that the following conditions are met:
+//
+//  Redistributions of source code must retain the above copyright notice, this
+//  list of conditions and the following disclaimer.
+//
+//  Redistributions in binary form must reproduce the above copyright notice,
+//  this list of conditions and the following disclaimer in the documentation
+//  and/or other materials provided with the distribution.
+//
+//  Neither the name of Mulle kybernetiK nor the names of its contributors
+//  may be used to endorse or promote products derived from this software
+//  without specific prior written permission.
+//
+//  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+//  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+//  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+//  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+//  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+//  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+//  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+//  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+//  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+//  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+//  POSSIBILITY OF SUCH DAMAGE.
+//
 #include "CGBitmap+STBImage.h"
 
 #include <stdio.h>
@@ -18,6 +52,14 @@
 // Define STBIDEF to use proper DLL export/import on Windows
 #ifndef STBIDEF
 # define STBIDEF MULLE__BITMAP_GLOBAL
+#endif
+
+#ifndef STBIWDEF
+# define STBIWDEF MULLE__BITMAP_GLOBAL
+#endif
+
+#ifndef STBIRDEF
+# define STBIRDEF MULLE__BITMAP_GLOBAL
 #endif
 
 // we don't want <math.h> here for now, so don't do those until i need them
@@ -117,7 +159,7 @@ void   CGBitmapInitWithContentsOfFile( struct CGBitmap *bitmap,
    if( ! bytes)
       goto fail;
 
-   bitmapInfo = CGBitmapInfoMakeWH( width, height, channels * width, CGBitmapEncodingRGBABytes);
+   bitmapInfo = CGBitmapInfoMakeWH( width, height, 0, CGBitmapEncodingRGBABytes);
    CGBitmapInit( bitmap, bytes, bitmapInfo, &mulle_stb_allocator);
    return;
 
@@ -141,7 +183,7 @@ void   _CGBitmapInitWithFILE( struct CGBitmap *bitmap, FILE *fp)
       return;
    }
 
-   bitmapInfo = CGBitmapInfoMakeWH( width, height, channels * width, CGBitmapEncodingRGBABytes);
+   bitmapInfo = CGBitmapInfoMakeWH( width, height, 0, CGBitmapEncodingRGBABytes);
    CGBitmapInit( bitmap, bytes, bitmapInfo, &mulle_stb_allocator);
 }
 
@@ -169,7 +211,7 @@ void   CGBitmapInitWithFileBytes( struct CGBitmap *bitmap,
    if( bytes == NULL)
       goto fail;
 
-   bitmapInfo = CGBitmapInfoMakeWH( width, height, channels * width, CGBitmapEncodingRGBABytes);
+   bitmapInfo = CGBitmapInfoMakeWH( width, height, 0, CGBitmapEncodingRGBABytes);
    CGBitmapInit( bitmap, bytes, bitmapInfo, &mulle_stb_allocator);
    return;
 
@@ -220,20 +262,10 @@ static inline stbir_pixel_layout   CGBitmapEncodingGetSTBPixelLayout( CGBitmapEn
 {
    switch( CGBitmapEncodingGetNumberOfColorComponents( encoding))
    {
-   case CGBitmapEncodingMonochromeFloats :
-   case CGBitmapEncodingMonochromeBytes :
-      return( STBIR_1CHANNEL);
-
-   case CGBitmapEncodingRGBBytes :
-   case CGBitmapEncodingRGBFloats :
-      return( STBIR_RGB);
-
-   case CGBitmapEncodingRGBAFloats :
-   case CGBitmapEncodingRGBABytes :
-      return( STBIR_RGBA);
-
-   default :
-      return( 0);
+   case 1 : return( STBIR_1CHANNEL);
+   case 3 : return( STBIR_RGB);
+   case 4 : return( STBIR_RGBA);
+   default : return( (stbir_pixel_layout) -1);
    }
 }
 

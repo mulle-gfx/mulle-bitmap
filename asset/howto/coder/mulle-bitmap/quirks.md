@@ -49,8 +49,8 @@ From `CGBitmap.c` (`RGBBytesWrite`, `RGBFloatsWrite`):
 
 - `CGBitmapWriteToBMPFile` and `CGBitmapDump` are for debugging, not production.
 - No BMP reader exists in this library.
-- `CGBitmapWriteToBMPFile` handles format conversion internally if the bitmap is not RGBA bytes.
-- `CGBitmapDump` writes to auto-incrementing file `./bitmap-NNNN.bmp`.
+- `CGBitmapWriteToBMPFile` supports RGBA bytes and monochrome bytes only; other encodings return -1.
+- `CGBitmapDump` writes to auto-incrementing file `./dump-NNNN.bmp`.
 
 ## All stb_image loading returns RGBA bytes
 
@@ -66,14 +66,14 @@ From `CGBitmap.h`:
 
 ```
 | pppppp | xxxxffffobbbtnnn | ssssssss |
-bits 24-29: palette size
-bits 16-19: unused
-bits 12-15: color space (0=RGB)
-bit 11:     flip Y
-bits 8-10:  component size
-bit 7:      0=integer, 1=FP
-bits 4-6:   color count (1=mono, 3=RGB, 4=RGBA, 0=palette)
-bits 0-7:   pixel size in bytes
+bits  0-7:  pixel size in bytes (s)
+bits  8-10: color component count (n): 1=mono, 3=RGB, 4=RGBA, 0=palette
+bit  11:    0=integer, 1=floating point (t)
+bits 12-14: component size selector (b): 0=char/float, 1=int16/double, 2=int32, 3=int64
+bit  15:    flip Y (o)
+bits 16-19: color space (f): 0=RGB
+bits 20-23: unused (x)
+bits 24-29: palette size (p)
 ```
 
 The only encodings "in use" according to comments are `CGBitmapEncodingRGBABytes` and `CGBitmapEncodingFlipYRGBABytes`. Others exist for framebuffer reads and I/O.

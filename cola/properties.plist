@@ -1,7 +1,7 @@
 {
    project =
    {
-      description="👾 mulle-bitmap describes and handles... bitmaps";
+      description="👾 Integer-based bitmap handling";
       domain="github";
       language="c";
       dialect="c";
@@ -10,6 +10,7 @@
       repo="mulle-bitmap";
       homepage="https://github.com/mulle-gfx/mulle-bitmap";
       license="UNLICENSED";
+      version="0.1.0";
    };
    dependencies =
    (
