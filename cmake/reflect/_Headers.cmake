@@ -35,7 +35,6 @@ src/generic/include-private.h
 #
 set( PUBLIC_GENERATED_HEADERS
 src/reflect/_mulle-bitmap-include.h
-src/reflect/_mulle-bitmap-versioncheck.h
 )
 
 #
