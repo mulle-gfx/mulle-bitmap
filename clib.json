@@ -1,6 +1,6 @@
 {
    "name" : "mulle-bitmap",
-   "version" : "0.1.0",
+   "version" : "0.1.1",
    "description" : "👾 Integer-based bitmap handling",
    "keywords" : [],
    "license" : "UNLICENSED",
