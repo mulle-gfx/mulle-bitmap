@@ -8,7 +8,7 @@
 #
 cmake_minimum_required( VERSION 3.15...99.99)
 
-project( mulle-bitmap VERSION 0.1.0 LANGUAGES C)
+project( mulle-bitmap VERSION 0.1.1 LANGUAGES C)
 
 
 set( MULLE_PROJECT_TYPE "Library")
@@ -63,8 +63,8 @@ endif()
 include( InstallLibrary)
 
 if( LINK_PHASE)
-   include( InstallCMakeInclude)
-   include( InstallCMakePackage)
+   include( AddSubdirectorySupport)
+   include( FindPackageSupport)
 endif()
 
 
