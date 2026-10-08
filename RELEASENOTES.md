@@ -1,6 +1,7 @@
 ### 0.1.1
 
 
+
 * Correct global allocator notes: `stb_image` and `stb_image_resize2` abort on calloc/reallocarray
 * Document `MULLE__BITMAP_VERSION` as 0.1.1
 

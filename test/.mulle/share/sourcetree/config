@@ -1,1 +1,1 @@
-mulle-bitmap;${MULLE__BITMAP_NODETYPE:-tar};;7E74CA6C-B642-4F29-8EE3-9BF97B2D7402;${MULLE__BITMAP_URL:-https://github.com/mulle-gfx/mulle-bitmap/archive/${MULLE_TAG}.tar.gz};${MULLE__BITMAP_BRANCH};${MULLE__BITMAP_TAG:-latest};;
+mulle-bitmap;${MULLE__BITMAP_NODETYPE:-tar};;20DB7F36-B7B4-48E1-B4EF-6BD168765D80;${MULLE__BITMAP_URL:-https://github.com/nat/mulle-bitmap/archive/${MULLE_TAG}.tar.gz};${MULLE__BITMAP_BRANCH};${MULLE__BITMAP_TAG:-latest};;
