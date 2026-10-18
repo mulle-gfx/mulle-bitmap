@@ -142,21 +142,26 @@ specifically do not want to link against `mulle-gfx`.**
 
 ### Add as a cmake subproject
 
-``` bash
-git submodule add -f --name "mulle-core" \
-   "https://github.com/mulle-core/mulle-core.git" \
-   "stash/mulle-core"
-git submodule add -f --name "mulle-bitmap" \
-   "https://github.com/mulle-gfx/mulle-bitmap.git" \
-   "stash/mulle-bitmap"
-git submodule update --init --recursive
-```
-
-Then in your `CMakeLists.txt`:
+Add [mulle-core](//github.com/mulle-core/mulle-core) and
+mulle-bitmap with
+[FetchContent](https://cmake.org/cmake/help/latest/module/FetchContent.html):
 
 ``` cmake
-add_subdirectory( stash/mulle-core)
-add_subdirectory( stash/mulle-bitmap)
+include( FetchContent)
+
+set( MULLE__CORE_TAG "master" CACHE STRING "branch or tag to fetch mulle-core from")
+
+FetchContent_Declare( MULLE__CORE
+   GIT_REPOSITORY https://github.com/mulle-core/mulle-core.git
+   GIT_TAG        "${MULLE__CORE_TAG}")
+FetchContent_MakeAvailable( MULLE__CORE)
+
+set( MULLE__BITMAP_TAG "master" CACHE STRING "branch or tag to fetch mulle-bitmap from")
+
+FetchContent_Declare( MULLE__BITMAP
+   GIT_REPOSITORY https://github.com/mulle-gfx/mulle-bitmap.git
+   GIT_TAG        "${MULLE__BITMAP_TAG}")
+FetchContent_MakeAvailable( MULLE__BITMAP)
 
 target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-bitmap)
 target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-core)
@@ -188,7 +193,7 @@ Install the requirements:
 | Requirements                                 | Description
 |----------------------------------------------|-----------------------
 | [zlib](https://github.com/madler/zlib)             | 
-| [mulle-core](https://github.com/mulle-core/mulle-core)             | 🌋 Almagamated library of mulle-core + mulle-concurrent + mulle-c
+| [mulle-core](https://github.com/mulle-core/mulle-core)             | 🌋 Amalgamated library of mulle-core + mulle-concurrent + mulle-c
 
 Download the latest [tar](https://github.com/mulle-gfx/mulle-bitmap/archive/refs/tags/latest.tar.gz) or [zip](https://github.com/mulle-gfx/mulle-bitmap/archive/refs/tags/latest.zip) archive and unpack it.
 

@@ -5,25 +5,36 @@ As such you usually will *not* add or install it individually, unless you
 specifically do not want to link against `mulle-gfx`.**
 
 
+{%
+   identifier = [[project.repo uppercaseString] stringByReplacingOccurrencesOfString:@"-" withString:@"__"];
+   tag        = [identifier stringByAppendingString:@"_TAG"];
+   tagref     = [@"${" stringByAppendingString:tag];
+   tagref     = [tagref stringByAppendingString:@"}"];
+%}
 ### Add as a cmake subproject
 
-``` bash
-git submodule add -f --name "mulle-core" \
-   "https://github.com/mulle-core/mulle-core.git" \
-   "stash/mulle-core"
-git submodule add -f --name "mulle-bitmap" \
-   "https://github.com/{{ project.user }}/{{ project.repo }}.git" \
-   "stash/mulle-bitmap"
-git submodule update --init --recursive
-```
-
-Then in your `CMakeLists.txt`:
+Add [mulle-core](//github.com/mulle-core/mulle-core) and
+{{ project.repo }} with
+[FetchContent](https://cmake.org/cmake/help/latest/module/FetchContent.html):
 
 ``` cmake
-add_subdirectory( stash/mulle-core)
-add_subdirectory( stash/mulle-bitmap)
+include( FetchContent)
 
-target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-bitmap)
+set( MULLE__CORE_TAG "master" CACHE STRING "branch or tag to fetch mulle-core from")
+
+FetchContent_Declare( MULLE__CORE
+   GIT_REPOSITORY https://github.com/mulle-core/mulle-core.git
+   GIT_TAG        "${MULLE__CORE_TAG}")
+FetchContent_MakeAvailable( MULLE__CORE)
+
+set( {{ identifier }}_TAG "master" CACHE STRING "branch or tag to fetch {{ project.repo }} from")
+
+FetchContent_Declare( {{ identifier }}
+   GIT_REPOSITORY https://github.com/{{ project.user }}/{{ project.repo }}.git
+   GIT_TAG        "{{ tagref }}")
+FetchContent_MakeAvailable( {{ identifier }})
+
+target_link_libraries( ${PROJECT_NAME} PUBLIC {{ project.repo }})
 target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-core)
 ```
 
