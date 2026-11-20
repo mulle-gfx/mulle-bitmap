@@ -5,11 +5,13 @@
 //  Characterizes the CGBitmapEncoding packed bitfield accessors against the
 //  layout documented in CGBitmap.h:
 //
-//     | pppppp | xxxxffffobbbtnnn | ssssssss |
+//     | pppppp | xaccffffobbbtnnn | ssssssss |
 //
 //  For every defined encoding this prints the decoded fields and checks them
 //  against the values implied by the encoding's name. A "WRONG" marker means
 //  an accessor disagrees with the name, which is a defect.
+//
+//  Channel order and premultiplied alpha are exercised by channel-order.c.
 //
 #include <mulle-bitmap/mulle-bitmap.h>
 

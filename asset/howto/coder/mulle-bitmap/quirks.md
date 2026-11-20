@@ -27,16 +27,33 @@ else
 
 `CGBitmapConvert` returns `CGBitmapNull` if source or destination dimensions are < 1.
 
-## Premultiplied alpha in RGB encodings
+## Channel order and premultiplied alpha
 
-From `CGBitmap.c` (`RGBBytesWrite`, `RGBFloatsWrite`):
+`CGBitmapEncoding` carries two extra pieces of layout information:
 
-- Write functions for RGB (no alpha) **premultiply alpha** into the RGB values:
-  `value = rgba[0] * rgba[3] * 255.0f`.
+- **Channel order** — RGBA, BGRA, ARGB, or ABGR.
+- **Alpha mode** — straight or premultiplied.
 
-- Write functions for RGBA (with alpha) do **not** premultiply.
+The older `CGBitmapEncodingRGBABytes` remains **straight-alpha RGBA**.
+Premultiplied variants are explicit, for example:
 
-- Monochrome writes also premultiply by alpha.
+```c
+CGBitmapEncodingRGBAPremultipliedBytes
+CGBitmapEncodingBGRAPremultipliedBytes
+CGBitmapEncodingNativeARGB32      /* B,G,R,A on little-endian */
+```
+
+Conversions always use a canonical **straight-alpha RGBA float** as the
+intermediate. Reading a premultiplied bitmap unpremultiplies; writing a
+premultiplied bitmap premultiplies. An alpha of zero reads as RGB zero.
+
+RGB and monochrome writes still composite over black by multiplying alpha into
+the color channels. That is independent of the bitmap's alpha mode.
+
+`CGBitmapEncodingIsRGBABytes()` intentionally stays strict: it matches only the
+canonical straight-alpha RGBA byte encodings. Use
+`CGBitmapEncodingGetChannelOrder()` or `CGBitmapEncodingIsRGBAOrder()` when you
+only care about channel order.
 
 ## FlipY encoding
 
@@ -56,27 +73,34 @@ From `CGBitmap.c` (`RGBBytesWrite`, `RGBFloatsWrite`):
 
 `CGBitmapInitWithContentsOfFile`, `_CGBitmapInitWithFILE`, and `CGBitmapInitWithFileBytes` always force 4 channels (`stbi_load(..., 4)`). The returned bitmap always has `CGBitmapEncodingRGBABytes`.
 
-## PNG/JPG write requires RGBA byte encoding
+## PNG/JPG write canonicalizes
 
-`CGBitmapWriteToPNGFile` and `CGBitmapWriteToJPGFile` return -1 (with `errno = EINVAL`) if the bitmap does not have an RGBA byte encoding.
+`CGBitmapWriteToPNGFile` and `CGBitmapWriteToJPGFile` accept any supported
+encoding. They convert BGRA/ARGB/ABGR, premultiplied alpha, and flipped bitmaps
+to tightly packed straight-alpha RGBA before calling stb_image_write. If that
+conversion fails, they return -1 with `errno = EINVAL`.
 
 ## Encoding bitfield layout
 
 From `CGBitmap.h`:
 
 ```
-| pppppp | xxxxffffobbbtnnn | ssssssss |
+| pppppp | xaccffffobbbtnnn | ssssssss |
 bits  0-7:  pixel size in bytes (s)
 bits  8-10: color component count (n): 1=mono, 3=RGB, 4=RGBA, 0=palette
 bit  11:    0=integer, 1=floating point (t)
 bits 12-14: component size selector (b): 0=char/float, 1=int16/double, 2=int32, 3=int64
 bit  15:    flip Y (o)
 bits 16-19: color space (f): 0=RGB
-bits 20-23: unused (x)
+bits 20-21: channel order (c): 0=RGBA, 1=BGRA, 2=ARGB, 3=ABGR
+bit  22:    premultiplied alpha (a): 0=straight, 1=premultiplied
+bit  23:    unused (x)
 bits 24-29: palette size (p)
 ```
 
-The only encodings "in use" according to comments are `CGBitmapEncodingRGBABytes` and `CGBitmapEncodingFlipYRGBABytes`. Others exist for framebuffer reads and I/O.
+`CGBitmapEncodingRGBABytes` and `CGBitmapEncodingFlipYRGBABytes` remain the
+canonical straight-alpha RGBA forms. Other orders and premultiplied variants
+are opt-in.
 
 ## CGBitmapIsNull vs CGBitmapNull
 

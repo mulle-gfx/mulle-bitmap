@@ -95,7 +95,8 @@ _CGBitmapInitWithFILE( &bitmap, fp);
 ## Write to PNG or JPG
 
 ```c
-// requires RGBA byte encoding
+// alternate channel order, premultiplied alpha, and flip are canonicalized
+// to straight-alpha RGBA automatically
 CGBitmapWriteToPNGFile( bitmap, "out.png");
 CGBitmapWriteToJPGFile( bitmap, "out.jpg", 85);   // quality 1-100
 ```
