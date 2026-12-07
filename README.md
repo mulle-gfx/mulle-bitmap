@@ -169,7 +169,7 @@ target_link_libraries( ${PROJECT_NAME} PUBLIC mulle-core)
 
 ### Add with mulle-sde
 
-Use [mulle-sde](//github.com/mulle-sde) to add mulle-bitmap to your project:
+Use [mulle-sde](https://mulle-sde.github.io/) to add mulle-bitmap to your project:
 
 ``` sh
 mulle-sde add github:mulle-gfx/mulle-bitmap
@@ -210,7 +210,7 @@ cmake --install build --config Release
 
 ### Install with mulle-sde
 
-Use [mulle-sde](//github.com/mulle-sde) to build and install mulle-bitmap and all dependencies:
+Use [mulle-sde](https://mulle-sde.github.io/) to build and install mulle-bitmap and all dependencies:
 
 ``` sh
 mulle-sde install --prefix /usr/local \
