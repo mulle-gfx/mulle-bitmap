@@ -73,6 +73,11 @@ only care about channel order.
 
 `CGBitmapInitWithContentsOfFile`, `_CGBitmapInitWithFILE`, and `CGBitmapInitWithFileBytes` always force 4 channels (`stbi_load(..., 4)`). The returned bitmap always has `CGBitmapEncodingRGBABytes`.
 
+Top-down BMPs (negative `biHeight`) are supported. The bundled `stb_image` 2.34
+carries a one-line local guard fix for them: upstream validates the height
+while it is still unsigned, before normalizing the sign. Keep that patch when
+updating the bundled header.
+
 ## PNG/JPG write canonicalizes
 
 `CGBitmapWriteToPNGFile` and `CGBitmapWriteToJPGFile` accept any supported
