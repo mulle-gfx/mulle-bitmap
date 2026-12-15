@@ -18,12 +18,18 @@
 //  is too small, and every scanline past row 0 is addressed at the wrong
 //  offset.
 //
-//  The input below is an embedded 4x3 24-bit (3 channel) top-down BMP whose
-//  rows are solid red, solid green, solid blue. It is embedded rather than
+//  The input below is an embedded 4x3 24-bit (3 channel) bottom-up BMP. In
+//  the file the rows are solid blue, solid green, solid red (bottom row
+//  first), so the loaded image has red on top. It is embedded rather than
 //  generated because stbi_write_png is not linkable from outside the library
 //  (only STBIDEF is remapped to MULLE__BITMAP_GLOBAL, STBIWDEF and STBIRDEF
 //  are not, so the stb write/resize entry points are missing from the
 //  import library).
+//
+//  It is deliberately NOT top-down (negative biHeight): stb_image 2.34 keeps
+//  img_y as a stbi__uint32, so the negative height of a top-down BMP becomes
+//  a huge unsigned value and stb rejects it with "Invalid image dimensions",
+//  even though stbi_info_from_memory reports the correct -3.
 //
 #include <mulle-bitmap/mulle-bitmap.h>
 
@@ -32,7 +38,7 @@
 #define HEIGHT   3
 
 //
-// 4x3, 24bpp, biHeight = -3 (top-down), BI_RGB, no row padding (4*3 == 12).
+// 4x3, 24bpp, biHeight = 3 (bottom-up), BI_RGB, no row padding (4*3 == 12).
 // Pixel order in a BMP is BGR.
 //
 static unsigned char   bmp_3channel[] =
@@ -46,7 +52,7 @@ static unsigned char   bmp_3channel[] =
    // -- BITMAPINFOHEADER (40 bytes)
    0x28, 0x00, 0x00, 0x00,   // biSize = 40
    0x04, 0x00, 0x00, 0x00,   // biWidth = 4
-   0xFD, 0xFF, 0xFF, 0xFF,   // biHeight = -3 -> top-down
+   0x03, 0x00, 0x00, 0x00,   // biHeight = 3 (bottom-up)
    0x01, 0x00,               // biPlanes = 1
    0x18, 0x00,               // biBitCount = 24
    0x00, 0x00, 0x00, 0x00,   // biCompression = BI_RGB
@@ -56,10 +62,10 @@ static unsigned char   bmp_3channel[] =
    0x00, 0x00, 0x00, 0x00,   // biClrUsed
    0x00, 0x00, 0x00, 0x00,   // biClrImportant
 
-   // -- pixel data, top-down, BGR
-   0x00, 0x00, 0xFF,  0x00, 0x00, 0xFF,  0x00, 0x00, 0xFF,  0x00, 0x00, 0xFF, // red
+   // -- pixel data, bottom-up, BGR
+   0xFF, 0x00, 0x00,  0xFF, 0x00, 0x00,  0xFF, 0x00, 0x00,  0xFF, 0x00, 0x00, // blue
    0x00, 0xFF, 0x00,  0x00, 0xFF, 0x00,  0x00, 0xFF, 0x00,  0x00, 0xFF, 0x00, // green
-   0xFF, 0x00, 0x00,  0xFF, 0x00, 0x00,  0xFF, 0x00, 0x00,  0xFF, 0x00, 0x00  // blue
+   0x00, 0x00, 0xFF,  0x00, 0x00, 0xFF,  0x00, 0x00, 0xFF,  0x00, 0x00, 0xFF  // red
 };
 
 
