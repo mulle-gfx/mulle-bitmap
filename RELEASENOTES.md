@@ -1,6 +1,8 @@
 ## 0.2.0
 
 
+
+
 * new "Image Info Query Functions" section explains querying image dimensions, type and component count without fully decoding the image
 * ``stbi_info_res`` struct returns `type`, `x`, `y`, `comp`, ``is_16_bit`,` ``is_hdr`` and ``is_iphone_png``
 * ``stbi_info2`,` ``stbi_info2_from_memory`,` ``stbi_info2_from_file`` and ``stbi_info2_from_callbacks`` replace the older out-parameter ``stbi_info*`` functions, which remain available

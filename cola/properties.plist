@@ -10,7 +10,6 @@
       repo="mulle-bitmap";
       homepage="https://github.com/mulle-gfx/mulle-bitmap";
       license="UNLICENSED";
-      version="0.2.0";
    };
    dependencies =
    (
